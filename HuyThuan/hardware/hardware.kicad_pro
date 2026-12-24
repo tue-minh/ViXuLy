@@ -506,7 +506,7 @@
       "gencad": "",
       "idf": "",
       "netlist": "",
-      "plot": "Nhan_Cuong_Gerber/",
+      "plot": "./",
       "pos_files": "",
       "specctra_dsn": "",
       "step": "",
