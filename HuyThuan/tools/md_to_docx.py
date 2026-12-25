@@ -6,8 +6,8 @@ Chạy:  python tools/md_to_docx.py [--input report/BAO_CAO_TONG_HOP.md]
 
 Phần Markdown được hỗ trợ: tiêu đề #..####, đoạn văn, **đậm**, *nghiêng*, `mã`,
 <sub>/<sup>, danh sách (-, *, 1.), bảng dạng pipe, ảnh ![alt](đường/dẫn), khối mã ```,
-khối công thức $$, trích dẫn >, khung chèn ảnh "[Chèn ảnh ...]" và thẻ
-"[cần số liệu: ...]" (tô vàng). Chú thích "Bảng n.m." / "Hình n.m." được nhận dạng
+khối công thức $$ (số thứ tự \tag{n.m} đặt căn phải), trích dẫn >, khung chèn ảnh
+"[Chèn ảnh ...]" / "[Hình ...]" và các thẻ "[cần số liệu|nguồn|xác minh: ...]" (tô vàng). Chú thích "Bảng n.m." / "Hình n.m." được nhận dạng
 tự động. Đường dẫn ảnh được tính từ thư mục chứa file Markdown.
 """
 import argparse
@@ -19,7 +19,7 @@ from docx import Document
 from docx.enum.section import WD_SECTION
 from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.table import WD_TABLE_ALIGNMENT, WD_CELL_VERTICAL_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK, WD_COLOR_INDEX
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK, WD_COLOR_INDEX, WD_TAB_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Mm, Pt, RGBColor
@@ -50,16 +50,15 @@ COVER = {
     ],
     "date": "[Địa điểm], tháng [XX] năm [YYYY]",
 }
-TOC_HINT = ("Nhấn chuột phải vào vùng này và chọn “Update Field” (Cập nhật trường) → "
-            "“Update entire table” để tạo mục lục.")
+TOC_HINT = "Mục lục tự động (cập nhật khi mở bằng Microsoft Word)."
 
 INLINE = re.compile(r"""
     (?P<bi>\*\*\*(?P<bi_t>.+?)\*\*\*)
   | (?P<b>\*\*(?P<b_t>.+?)\*\*)
   | (?P<i>(?<![\w*])\*(?P<i_t>[^\s*][^*]*?)\*(?![\w*]))
+  | (?P<note>`?\[cần\ (?:số\ liệu|nguồn|xác\ minh)[^\]]*\]`?)
   | (?P<code>`(?P<code_t>[^`]+)`)
   | (?P<math>(?<![\\$\w])\$(?P<math_t>[^\s$](?:[^$\n]*?[^\s$])?)\$(?![\w$]))
-  | (?P<note>\[cần\ số\ liệu:[^\]]*\])
   | (?P<img>!\[[^\]]*\]\([^)]*\))
   | (?P<link>\[(?P<link_t>[^\]]+)\]\((?P<link_u>[^)]+)\))
   | (?P<sub><sub>(?P<sub_t>.*?)</sub>)
@@ -74,7 +73,7 @@ RE_LIST = re.compile(r"^(\s*)([-*+]|\d+[.)])\s+(.*)$")
 RE_TABLE_SEP = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$")
 RE_CAPTION = re.compile(r"^(Bảng|Hình)\s+\d+(?:\.\d+)*\s*[.:]")
 RE_CAPTION_SPLIT = re.compile(r"^((?:Bảng|Hình)\s+\d+(?:\.\d+)*\s*[.:])\s*(.*)$", re.S)
-RE_FRAME = re.compile(r"^\[(?:Chèn|Khung|Vị trí)[^\]]*\]$", re.I)
+RE_FRAME = re.compile(r"^\[(?:Chèn|Khung|Vị trí|Hình)[^\]]*\]$", re.I)
 RE_REF = re.compile(r"^\[\d+\]\s")
 
 LATEX_SYMBOLS = {
@@ -84,9 +83,16 @@ LATEX_SYMBOLS = {
     "phi": "φ", "sigma": "σ", "pi": "π", "cdot": "·", "rightarrow": "→", "to": "→",
     "leftarrow": "←", "leftrightarrow": "↔", "infty": "∞", "circ": "°", "degree": "°",
     "sum": "Σ", "sqrt": "√", "left": "", "right": "", "quad": " ", "qquad": "  ",
+    "lfloor": "⌊", "rfloor": "⌋", "lceil": "⌈", "rceil": "⌉", "varepsilon": "ε",
+    "epsilon": "ε", "in": "∈", "Longleftrightarrow": "⟺", "Leftrightarrow": "⇔",
+    "Rightarrow": "⇒", "Longrightarrow": "⟹", "ne": "≠", "sim": "~", "div": "÷",
+    "propto": "∝", "ldots": "…", "cdots": "⋯", "rho": "ρ", "eta": "η", "Sigma": "Σ",
 }
+BRACE_L, BRACE_R, UNDERSCORE = "\ue001", "\ue002", "\ue003"   # giữ chỗ cho \{ \} \_
+TEXT_CMDS = "text|textbf|textit|mathrm|mathbf|mathit|operatorname"
 ARG = r"\{((?:[^{}]|\{[^{}]*\})*)\}"
-RE_LATEX_TEXT = re.compile(r"\\(?:text|textbf|textit|mathrm|mathbf|mathit|operatorname)\s*" + ARG)
+RE_LATEX_TAG = re.compile(r"\\tag\*?\s*\{([^{}]*)\}")
+RE_LATEX_TEXT = re.compile(r"\\(?:" + TEXT_CMDS + r")\s*" + ARG)
 RE_LATEX_FRAC = re.compile(r"\\frac\s*" + ARG + r"\s*" + ARG)
 RE_LATEX_SQRT = re.compile(r"\\sqrt\s*" + ARG)
 RE_LATEX_BRACES = re.compile(r"(?<![_^])\{([^{}]*)\}")
@@ -95,21 +101,41 @@ RE_MATH_SCRIPT = re.compile(r"([_^])(\{[^{}]*\}|[^\s{}])")
 
 def latex_to_unicode(s):
     """Đổi biểu thức LaTeX đơn giản sang ký tự Unicode (giữ _{..} và ^{..} cho add_math)."""
+    s = RE_LATEX_TAG.sub("", s)                        # số thứ tự do math_block xử lý
+    s = s.replace("\\{", BRACE_L).replace("\\}", BRACE_R).replace("\\_", UNDERSCORE)
     s = re.sub(r"\^\s*\{?\\(?:circ|degree)\}?", "°", s)
+    s = re.sub(r"\\(?:left|right)\s*\.", "", s)
+    s = re.sub(r"\\[,;:! ]", " ", s)
+    s = re.sub(r"\\([%&#$])", r"\1", s)
+    # đổi ký hiệu trước khi bóc \text{..}: \mu\text{s} không bị dính thành "mus"
+    s = re.sub(r"\\([A-Za-z]+)",
+               lambda m: m[0] if re.fullmatch(TEXT_CMDS + "|frac|sqrt", m[1])
+               else LATEX_SYMBOLS.get(m[1], m[1]), s)
     s = RE_LATEX_SQRT.sub(lambda m: "√(" + m[1] + ")", s)
     prev = None
     while prev != s:                                   # lồng nhau: \frac{\text{a}}{b}
         prev = s
         s = RE_LATEX_TEXT.sub(r"\1", s)
-        s = RE_LATEX_FRAC.sub(lambda m: f"({m[1]})/({m[2]})", s)
-    s = re.sub(r"\\[,;:! ]", " ", s)
-    s = re.sub(r"\\([%&#$])", r"\1", s)
-    s = re.sub(r"\\([A-Za-z]+)", lambda m: LATEX_SYMBOLS.get(m[1], m[1]), s)
+        s = RE_LATEX_FRAC.sub(lambda m: f"{paren(m[1])}/{paren(m[2])}", s)
     prev = None
     while prev != s:
         prev = s
         s = RE_LATEX_BRACES.sub(r"\1", s)
+    s = re.sub(r"Δ\s*(?=[A-Za-z](?![A-Za-z]))", "Δ", s)    # \Delta D -> ΔD
+    s = re.sub(r"Δ(?=[A-Za-z]{2,})", "Δ ", s)                # \Delta\text{RPM} -> Δ RPM
+    s = re.sub(r"µ\s+(?=[sFHAVW](?![A-Za-z]))", "µ", s)      # \mu s, \mu F -> µs, µF
+    s = re.sub(r"([⌊⌈])\s+|\s+([⌋⌉])", lambda m: m[1] or m[2], s)
     return re.sub(r"[ \t]{2,}", " ", s).strip()
+
+
+def paren(x):
+    """Bỏ ngoặc thừa quanh tử số/mẫu số đơn giản khi đổi \\frac sang a/b."""
+    x = x.strip()
+    return x if re.fullmatch(r"[\w.,°µΩ%]+(?:[_^](?:\{[^{}]*\}|\w))?", x) else f"({x})"
+
+
+def restore_literals(text):
+    return text.replace(BRACE_L, "{").replace(BRACE_R, "}").replace(UNDERSCORE, "_")
 
 
 # ------------------------------------------------------------ XML helpers
@@ -308,12 +334,12 @@ def add_math(par, expr, **fmt):
     pos = 0
     for m in RE_MATH_SCRIPT.finditer(text):
         if m.start() > pos:
-            add_run(par, text[pos:m.start()], **fmt)
+            add_run(par, restore_literals(text[pos:m.start()]), **fmt)
         key = "sub" if m[1] == "_" else "sup"
-        add_run(par, m[2].strip("{}"), **{**fmt, key: True})
+        add_run(par, restore_literals(m[2].strip("{}")), **{**fmt, key: True})
         pos = m.end()
     if pos < len(text):
-        add_run(par, text[pos:], **fmt)
+        add_run(par, restore_literals(text[pos:]), **fmt)
 
 
 def add_inline(par, text, **fmt):
@@ -336,7 +362,7 @@ def add_inline(par, text, **fmt):
         elif kind == "math":
             add_math(par, m["math_t"], **fmt)
         elif kind == "note":
-            add_run(par, m[0], **{**fmt, "highlight": True})
+            add_run(par, m[0].strip("`"), **{**fmt, "highlight": True})
         elif kind == "img":
             add_run(par, m[0], **fmt)
         elif kind == "link":
@@ -540,7 +566,8 @@ class Converter:
         shade_paragraph(par, "F2F4F8")
         for _ in range(3):
             par.add_run().add_break()
-        add_run(par, text[1:-1], italic=True, size=12, color=RGBColor(0x40, 0x4A, 0x5A))
+        label = re.sub(r"[*`]", "", text[1:-1]).strip()    # không để lộ ký hiệu Markdown
+        add_run(par, label, italic=True, size=12, color=RGBColor(0x40, 0x4A, 0x5A))
         for _ in range(3):
             par.add_run().add_break()
 
@@ -603,8 +630,28 @@ class Converter:
             if i >= len(lines):
                 break
             text = lines[i].strip()
-        par = new_par(self.doc, align=WD_ALIGN_PARAGRAPH.CENTER, before=4, after=8)
-        add_math(par, " ".join(t.strip() for t in body if t.strip()))
+        expr = " ".join(t.strip() for t in body if t.strip())
+        tag = RE_LATEX_TAG.search(expr)
+        expr = RE_LATEX_TAG.sub("", expr).strip()
+        if not tag:
+            par = new_par(self.doc, align=WD_ALIGN_PARAGRAPH.CENTER, before=4, after=8)
+            add_math(par, expr)
+            return i
+        number = f"({tag[1].strip()})"
+        if len(latex_to_unicode(expr)) > 70:           # công thức dài: số thứ tự xuống dòng riêng
+            par = new_par(self.doc, align=WD_ALIGN_PARAGRAPH.CENTER, before=4, after=0,
+                          keep_next=True)
+            add_math(par, expr)
+            num = new_par(self.doc, align=WD_ALIGN_PARAGRAPH.RIGHT, before=0, after=8)
+            add_run(num, number)
+            return i
+        par = new_par(self.doc, align=WD_ALIGN_PARAGRAPH.LEFT, before=4, after=8)
+        tabs = par.paragraph_format.tab_stops
+        tabs.add_tab_stop(Cm(TEXT_WIDTH_CM / 2), WD_TAB_ALIGNMENT.CENTER)
+        tabs.add_tab_stop(Cm(TEXT_WIDTH_CM), WD_TAB_ALIGNMENT.RIGHT)
+        add_run(par, "\t")
+        add_math(par, expr)
+        add_run(par, "\t" + number)
         return i
 
     # ---- quote

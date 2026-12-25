@@ -1,10 +1,10 @@
 # TÓM TẮT
 
-Báo cáo trình bày thiết kế phần cứng và phần mềm cho hệ thống điều khiển, giám sát tốc độ động cơ điện một chiều (DC) chổi than dùng vi điều khiển ATmega8L-8P và IC cầu H DRV8872DDA. Đề tài hướng tới một mạch in (PCB) hai lớp nhỏ gọn kèm firmware tối ưu tài nguyên, thực hiện điều chế độ rộng xung (PWM), đảo chiều, tăng/giảm tốc mượt, đo tốc độ vòng quay, giám sát đa kênh và chốt lỗi phần cứng.
+Báo cáo trình bày thiết kế phần cứng và phần mềm cho hệ thống điều khiển, giám sát tốc độ động cơ điện một chiều (DC) chổi than. Hệ thống dùng vi điều khiển ATmega8L-8P và IC cầu H DRV8872DDA. Đề tài hướng tới một mạch in (PCB) hai lớp nhỏ gọn kèm firmware tối ưu tài nguyên. Firmware thực hiện điều chế độ rộng xung (PWM), đảo chiều, tăng/giảm tốc mượt, đo tốc độ vòng quay, giám sát đa kênh và khóa công suất khi `~FAULT` xuống thấp.
 
-Về phần cứng, mạch in được thiết kế trên KiCad với kích thước 85,00 mm × 85,68 mm (44 dấu chân linh kiện, 415 đường mạch, 64 lỗ xuyên) và đã xuất gói sản xuất Gerber (`HuyThuan.zip`). Bo mạch tích hợp nguồn ổn áp tuyến tính LM7805, tầng công suất DRV8872DDA, bộ mở rộng I2C PCF8574T điều khiển màn hình LCD 16×2 WC1602A, biến trở điều tốc, ba nút nhấn, đầu nối bộ mã hóa vòng quay (Encoder) và cổng UART.
+Về phần cứng, đề tài đã thiết kế PCB 2 lớp trên KiCad với kích thước 85,00 mm × 85,68 mm. Bo mạch có 44 dấu chân linh kiện, 415 đoạn mạch với ba độ rộng 0,4 / 1,0 / 2,0 mm và 64 lỗ xuyên. Đề tài đã xuất bộ tệp Gerber (`HuyThuan.zip`). Tuy nhiên, đề tài chưa có báo cáo ERC/DRC chính thức và chưa đo kiểm thực nghiệm. Bo mạch tích hợp nguồn ổn áp tuyến tính LM7805, tầng công suất DRV8872DDA và bộ mở rộng I2C PCF8574T. Bộ mở rộng PCF8574T điều khiển màn hình LCD 16×2 WC1602A; bo mạch còn có biến trở điều tốc, ba nút nhấn, đầu nối Encoder và cổng UART.
 
-Về phần mềm, firmware được tổ chức thành các mô-đun C/C++ trên PlatformIO/MiniCore (8 MHz), điều khiển ngoại vi trực tiếp ở mức thanh ghi trong vòng lặp không chặn. Hệ thống phát PWM 31,25 kHz, lọc trung bình trượt hàm mũ (EMA) bằng số nguyên, đếm xung Encoder qua ngắt ngoài `INT0`, hỗ trợ giao diện dòng lệnh UART 9600 bps và ngắt công suất tức thì khi `~FAULT` xuống thấp. Bản biên dịch thành công với 0 cảnh báo, chiếm 4068 / 7680 B Flash (53,0%) và 156 / 1024 B SRAM (15,2%), không dùng `String`, `float`, `double` hay `<Wire.h>`. Tại thời điểm lập báo cáo, đề tài chưa có dữ liệu đo thực nghiệm; các kịch bản kiểm thử và khung đánh giá sai số đã sẵn sàng cho giai đoạn đo kiểm.
+Về phần mềm, firmware được tổ chức thành các mô-đun C/C++ trên PlatformIO/MiniCore (8 MHz). Mã nguồn điều khiển ngoại vi trực tiếp ở mức thanh ghi trong vòng lặp không chặn. Hệ thống phát PWM 31,25 kHz và lọc trung bình trượt hàm mũ (EMA) bằng số nguyên. Firmware đếm xung Encoder qua ngắt ngoài `INT0`, hỗ trợ giao diện dòng lệnh UART 9600 bps và khóa công suất khi `~FAULT` xuống thấp. Bản biên dịch thành công với 0 cảnh báo. Flash dùng 4068 / 7680 B (53,0%). SRAM dùng 156 / 1024 B (15,2%). Mã nguồn không dùng `String`, `float`, `double` hay `<Wire.h>`. Bộ kiểm thử gồm 11 ca (`TC01`–`TC11`) cho giai đoạn đo kiểm thực nghiệm.
 
 **Từ khóa:** ATmega8L-8P, DRV8872DDA, điều khiển động cơ DC, PWM, Encoder, PCB hai lớp.
 
@@ -19,7 +19,9 @@ Về phần mềm, firmware được tổ chức thành các mô-đun C/C++ trê
 | **BOM** | Bill of Materials | Danh mục linh kiện |
 | **CLI** | Command-Line Interface | Giao diện dòng lệnh |
 | **DIP** | Dual In-line Package | Kiểu đóng gói cắm lỗ hai hàng chân |
+| **DRC** | Design Rule Check | Kiểm tra quy tắc thiết kế mạch in |
 | **EMA** | Exponential Moving Average | Trung bình trượt hàm mũ |
+| **ERC** | Electrical Rules Check | Kiểm tra quy tắc điện |
 | **I2C** | Inter-Integrated Circuit | Giao tiếp nối tiếp hai dây giữa các IC |
 | **ISP** | In-System Programming | Lập trình nạp trong mạch |
 | **ISR** | Interrupt Service Routine | Trình phục vụ ngắt |
@@ -41,20 +43,20 @@ Về phần mềm, firmware được tổ chức thành các mô-đun C/C++ trê
 
 # DANH MỤC HÌNH VẼ
 
-| Số hiệu | Tên hình | Loại / Trạng thái |
+| Số hiệu | Tên hình | Vị trí |
 | :--- | :--- | :--- |
-| **Hình 2.1** | Sơ đồ khối ngoại vi liên quan trên vi điều khiển ATmega8L-8P và IC cầu H DRV8872DDA | Khung placeholder (chờ chèn ảnh) |
-| **Hình 2.2** | Dạng sóng PWM điều khiển động cơ DC và xung vuông hai pha A/B từ Encoder quang | Khung placeholder (chờ chèn ảnh) |
-| **Hình 3.1** | Sơ đồ khối tổng thể hệ thống | Hình sinh tự động (`figures/fig_01_system_block.png`) |
-| **Hình 3.2** | Sơ đồ nguyên lý mạch tổng thể thiết kế trên KiCad | Khung placeholder (chờ xuất ảnh từ `hardware/hardware.kicad_sch`) |
-| **Hình 3.3** | Bản vẽ bố trí mạch in PCB 2 lớp (`F.Cu`, `B.Cu`) | Khung placeholder (chờ xuất ảnh từ `hardware/hardware.kicad_pcb`) |
-| **Hình 3.4** | Mô hình 3D bo mạch PCB hoàn thiện | Khung placeholder (chờ xuất ảnh từ KiCad 3D Viewer) |
-| **Hình 3.5** | Lưu đồ thuật toán vòng lặp không chặn trong firmware | Hình sinh tự động (`figures/fig_02_firmware_flow.png`) |
-| **Hình 3.6** | Sơ đồ máy trạng thái các chế độ hoạt động và xử lý lỗi | Hình sinh tự động (`figures/fig_03_mode_state_machine.png`) |
-| **Hình 4.1** | Biểu đồ phân bổ tài nguyên bộ nhớ Flash và SRAM trên ATmega8L-8P (dữ liệu từ kết quả biên dịch PlatformIO/MiniCore) | Hình sinh tự động (`figures/fig_04_memory_usage.png`) |
-| **Hình 4.2** | Bo mạch PCB thực tế sau khi hàn lắp linh kiện và đấu nối thử nghiệm | Khung placeholder (chờ chụp ảnh thực tế) |
-| **Hình 4.3** | Dạng sóng PWM thực tế tại chân `OC1A` và `OC1B` đo bằng dao động ký | Khung placeholder (chờ chụp ảnh dao động ký) |
-| **Hình 4.4** | Giao diện Serial Terminal và hiển thị LCD 16×2 trong quá trình vận hành thực tế | Khung placeholder (chờ chụp ảnh thực tế) |
+| **Hình 2.1** | Sơ đồ khối ngoại vi liên quan trên vi điều khiển ATmega8L-8P và IC cầu H DRV8872DDA | Chương 2, Mục 2.1.2 |
+| **Hình 2.2** | Dạng sóng PWM điều khiển động cơ DC và xung vuông hai pha A/B từ Encoder quang | Chương 2, Mục 2.2.2 |
+| **Hình 3.1** | Sơ đồ khối tổng thể hệ thống | Chương 3, Mục 3.1.1 |
+| **Hình 3.2** | Sơ đồ nguyên lý mạch tổng thể thiết kế trên KiCad | Chương 3, Mục 3.2 |
+| **Hình 3.3** | Bản vẽ bố trí mạch in PCB 2 lớp (`F.Cu`, `B.Cu`) | Chương 3, Mục 3.3 |
+| **Hình 3.4** | Mô hình 3D bo mạch PCB | Chương 3, Mục 3.3 |
+| **Hình 3.5** | Lưu đồ thuật toán vòng lặp không chặn trong firmware | Chương 3, Mục 3.4.1 |
+| **Hình 3.6** | Sơ đồ máy trạng thái các chế độ hoạt động và xử lý lỗi | Chương 3, Mục 3.4.1 |
+| **Hình 4.1** | Biểu đồ phân bổ tài nguyên bộ nhớ Flash và SRAM trên ATmega8L-8P | Chương 4, Mục 4.1 |
+| **Hình 4.2** | Ảnh bo mạch PCB thực tế sau khi hàn lắp và đấu nối nguồn J4, động cơ/Encoder J1, LCD DS1 | Chương 4, Mục 4.2 |
+| **Hình 4.3** | Dạng sóng PWM thực tế tại chân OC1A và OC1B đo bằng dao động ký | Chương 4, Mục 4.2 |
+| **Hình 4.4** | Giao diện Serial Terminal và màn hình LCD 16×2 trong quá trình vận hành thực tế | Chương 4, Mục 4.2 |
 
 ---
 
@@ -62,20 +64,22 @@ Về phần mềm, firmware được tổ chức thành các mô-đun C/C++ trê
 
 | Số hiệu | Tên bảng | Vị trí |
 | :--- | :--- | :--- |
+| **Bảng 1.1** | Yêu cầu kỹ thuật định lượng của hệ thống | Chương 1, Mục 1.2 |
 | **Bảng 2.1** | Bảng chân trị điều khiển mạch cầu H DRV8872DDA | Chương 2, Mục 2.1.2 |
 | **Bảng 2.2** | Cơ chế bảo vệ phần cứng tích hợp trên IC cầu H DRV8872DDA | Chương 2, Mục 2.1.2 |
 | **Bảng 2.3** | So sánh giải mã Encoder 1× cạnh lên kênh A và giải mã vuông pha 4× | Chương 2, Mục 2.2.2 |
 | **Bảng 2.4** | Tổng hợp thông số kỹ thuật và lưu ý thiết kế các linh kiện chính | Chương 2, Mục 2.5 |
-| **Bảng 3.1** | Phân bổ toàn bộ 28 chân vi điều khiển `U1` (`ATmega8L-8P`, PDIP-28) | Chương 3, Mục 3.1 |
-| **Bảng 3.2** | Tóm tắt các khối mạch nguyên lý và linh kiện chính (BOM chi tiết 44 linh kiện tham chiếu Phụ lục A, Bảng A.1) | Chương 3, Mục 3.2.6 |
-| **Bảng 3.3** | Tập lệnh giao diện dòng lệnh UART CLI (`9600 bps`, `8N1`, không phân biệt hoa/thường) | Chương 3, Mục 3.4.5 |
-| **Bảng 3.4** | Bảng định thời các tác vụ `millis()` và ánh xạ cấu hình firmware (`firmware/include/config.h`) | Chương 3, Mục 3.4.6 |
+| **Bảng 3.1** | So sánh các phương án thiết kế chính theo yêu cầu kỹ thuật | Chương 3, Mục 3.1.2 |
+| **Bảng 3.2** | Phân bổ toàn bộ 28 chân vi điều khiển `U1` (`ATmega8L-8P`, PDIP-28) | Chương 3, Mục 3.1.3 |
+| **Bảng 3.3** | Tóm tắt các khối mạch nguyên lý và linh kiện chính | Chương 3, Mục 3.2.6 |
+| **Bảng 3.4** | Tập lệnh giao diện dòng lệnh UART CLI (9600 bps, 8N1, không phân biệt hoa/thường) | Chương 3, Mục 3.4.5 |
+| **Bảng 3.5** | Định thời `millis()` và cấu hình firmware (`firmware/include/config.h`) | Chương 3, Mục 3.4.6 |
 | **Bảng 4.1** | Kết quả biên dịch firmware và kiểm tra tài nguyên trên ATmega8L-8P | Chương 4, Mục 4.1 |
-| **Bảng 4.2** | Kịch bản kiểm thử chức năng các phân hệ phần cứng và phần mềm | Chương 4, Mục 4.2 |
-| **Bảng 4.3** | Khung kết quả đo đặc tính PWM và tốc độ động cơ theo chu kỳ nhiệm vụ đặt | Chương 4, Mục 4.3 |
-| **Bảng 4.4** | Khung kiểm thử dòng tải, nhiệt độ IC và sai số đo tốc độ | Chương 4, Mục 4.3 |
+| **Bảng 4.2** | Kịch bản kiểm thử chức năng 11 ca TC01–TC11 | Chương 4, Mục 4.2 |
 | **Bảng A.1** | Danh mục linh kiện (BOM) đầy đủ trên bo mạch PCB (44 linh kiện) | Phụ lục A |
 | **Bảng B.1** | Ánh xạ các thanh ghi ATmega8L-8P sử dụng trực tiếp trong firmware | Phụ lục B |
+| **Bảng C.1** | Phiếu ghi kết quả đo đặc tính PWM và tốc độ động cơ theo chu kỳ nhiệm vụ đặt | Phụ lục C |
+| **Bảng C.2** | Phiếu ghi kết quả kiểm thử dòng tải, nhiệt độ IC và sai số đo tốc độ | Phụ lục C |
 
 ---
 
@@ -83,92 +87,112 @@ Về phần mềm, firmware được tổ chức thành các mô-đun C/C++ trê
 
 ## 1.1 Đặt vấn đề và tính cấp thiết
 
-Động cơ điện một chiều (DC) chổi than được dùng rộng rãi trong cơ cấu truyền động nhỏ, mô hình thí nghiệm và thiết bị tự động hóa cơ bản nhờ cấu tạo đơn giản, dễ đảo chiều và điều chỉnh tốc độ bằng điện áp phần ứng [cần nguồn: tài liệu ứng dụng hoặc giáo trình truyền động điện cơ bản]. Trong thực tế vận hành, bài toán điều khiển động cơ DC không dừng ở việc thay đổi tốc độ mà còn đòi hỏi khởi động và giảm tốc êm để hạn chế dòng khởi động, giám sát tốc độ trục thực tế, tương tác linh hoạt tại chỗ lẫn từ máy tính, và ngắt công suất kịp thời khi xảy ra sự cố nguồn, quá dòng hoặc quá nhiệt.
+Động cơ điện một chiều (DC) chổi than được dùng rộng rãi trong cơ cấu truyền động nhỏ, mô hình thí nghiệm và thiết bị tự động hóa cơ bản. Cấu tạo đơn giản, dễ đảo chiều và điều chỉnh tốc độ bằng điện áp phần ứng là ưu điểm chính của loại động cơ này. Bài toán điều khiển động cơ DC không dừng ở việc thay đổi tốc độ. Hệ thống còn cần khởi động và giảm tốc êm để hạn chế dòng khởi động. Hệ thống cũng cần giám sát tốc độ trục thực tế và tương tác linh hoạt tại chỗ lẫn từ máy tính. Cuối cùng, hệ thống phải ngắt công suất khi phát hiện lỗi nguồn, quá dòng hoặc quá nhiệt.
 
-Các mạch cầu H lắp rời bằng transistor lưỡng cực (BJT) hoặc MOSFET rời thường chiếm nhiều diện tích, đòi hỏi mạch kích phức tạp và dễ hư hỏng nếu xuất hiện trùng dẫn hoặc kẹt trục động cơ. Ngược lại, IC cầu H tích hợp DRV8872DDA (Texas Instruments) gộp bốn MOSFET công suất, dải điện áp cấp động cơ $V_M$ từ 6,5 V đến 45 V, dòng đỉnh 3,6 A, hỗ trợ điều chế độ rộng xung (Pulse-Width Modulation — PWM) tới 100 kHz và tích hợp sẵn các cơ chế khóa sụt áp (UVLO), bảo vệ quá dòng (OCP), tự ngắt quá nhiệt (TSD) kèm chân báo lỗi `~FAULT` [2]. Khi phối hợp cùng vi điều khiển (Microcontroller Unit — MCU) ATmega8L-8P (họ AVR 8-bit, kiểu đóng gói cắm lỗ DIP-28) tích hợp sẵn `Timer1` xuất PWM, bộ chuyển đổi tương tự – số (ADC) 10-bit, ngắt ngoài `INT0`, giao tiếp hai dây (TWI/I2C) và bộ thu phát bất đồng bộ (USART) [1], toàn bộ chức năng điều khiển và giám sát có thể hội tụ trên một mạch in (PCB) hai lớp gọn nhẹ.
+Các mạch cầu H lắp rời bằng transistor lưỡng cực (BJT) hoặc MOSFET rời chiếm nhiều diện tích. Chúng đòi hỏi mạch kích phức tạp và dễ hư hỏng khi trùng dẫn hoặc kẹt trục. Ngược lại, IC cầu H tích hợp DRV8872DDA của Texas Instruments gộp bốn MOSFET công suất. IC có dải điện áp động cơ $V_M$ từ 6,5 V đến 45 V và dòng đỉnh 3,6 A [2]. IC hỗ trợ điều chế độ rộng xung (PWM) tới 100 kHz. IC tích hợp sẵn khóa sụt áp (UVLO). IC cũng có bảo vệ quá dòng (OCP). Chức năng tự ngắt quá nhiệt (TSD) bảo vệ IC khi nhiệt độ vượt giới hạn. Chân `~FAULT` báo lỗi cho vi điều khiển [2].
 
-Thách thức kỹ thuật chính của phương án này nằm ở giới hạn bộ nhớ nghiêm ngặt của ATmega8L-8P: chỉ có 8 KB Flash (còn 7680 B cho ứng dụng sau bootloader MiniCore) và 1024 B SRAM [1]. Nếu xây dựng phần mềm dựa trên các thư viện cấp cao như `<Wire.h>`, chuỗi động `String` hoặc phép toán dấu phẩy động, mã nguồn dễ tràn bộ nhớ hoặc gây treo vòng lặp khi bus giao tiếp gặp lỗi. Vì vậy, đề tài *“Thiết kế hệ thống điều khiển và giám sát tốc độ động cơ DC sử dụng vi điều khiển ATmega8L-8P và IC cầu H DRV8872DDA”* được thực hiện nhằm xây dựng đồng bộ một thiết kế PCB hai lớp sẵn sàng gia công cùng bộ firmware viết theo hướng trình điều khiển mức thanh ghi, vận hành không chặn và dễ kiểm chứng theo từng phân hệ.
+Vi điều khiển ATmega8L-8P thuộc họ AVR 8-bit và dùng kiểu đóng gói cắm lỗ DIP-28 [1]. Chip tích hợp sẵn `Timer1` xuất PWM, bộ chuyển đổi tương tự – số (ADC) 10-bit và ngắt ngoài `INT0` [1]. Chip cũng có giao tiếp hai dây (TWI/I2C) [1]. Bộ thu phát bất đồng bộ (USART) đảm nhiệm kênh nối tiếp [1]. Nhờ đó, một mạch in (PCB) hai lớp gọn nhẹ có thể đảm nhiệm toàn bộ chức năng điều khiển và giám sát.
+
+Thách thức kỹ thuật chính của phương án này là giới hạn bộ nhớ nghiêm ngặt của ATmega8L-8P. Chip chỉ có 8 KB Flash, tức 7680 B khả dụng sau bootloader MiniCore, và 1024 B SRAM [1]. Phần mềm dựa trên thư viện cấp cao như `<Wire.h>`, chuỗi động `String` hoặc phép toán dấu phẩy động dễ tràn bộ nhớ. Các thư viện này cũng có thể gây treo vòng lặp khi bus giao tiếp gặp lỗi. Vì vậy, đề tài *“Thiết kế hệ thống điều khiển và giám sát tốc độ động cơ DC sử dụng vi điều khiển ATmega8L-8P và IC cầu H DRV8872DDA”* được thực hiện. Mục tiêu là xây dựng đồng bộ một thiết kế PCB hai lớp và bộ firmware điều khiển mức thanh ghi. Firmware vận hành không chặn và dễ kiểm chứng theo từng phân hệ.
 
 ## 1.2 Mục tiêu đề tài
 
-**Mục tiêu tổng quát:** Thiết kế hoàn chỉnh phần cứng mạch in hai lớp và xây dựng firmware tối ưu cho hệ thống điều khiển, giám sát tốc độ động cơ DC chổi than sử dụng ATmega8L-8P và DRV8872DDA, đáp ứng yêu cầu an toàn vận hành và sẵn sàng cho giai đoạn đo kiểm thực nghiệm.
+**Mục tiêu tổng quát:** Thiết kế phần cứng mạch in hai lớp. Xây dựng firmware tối ưu cho hệ thống điều khiển, giám sát tốc độ động cơ DC chổi than dùng ATmega8L-8P và DRV8872DDA. Thiết kế kèm bộ kịch bản kiểm thử cho giai đoạn đo kiểm thực nghiệm.
 
 Từ mục tiêu tổng quát, đề tài xác lập năm mục tiêu cụ thể:
 
-- **`MT1` — Thiết kế mạch nguyên lý và mạch in PCB 2 lớp trên KiCad:** Hoàn thiện sơ đồ nguyên lý và bố trí bo mạch hai lớp tách biệt vùng công suất và vùng tín hiệu cho hệ thống ATmega8L-8P, DRV8872DDA, khối nguồn ổn áp, Encoder và LCD I2C; xuất được bộ tệp sản xuất Gerber.
-- **`MT2` — Điều khiển động cơ DC bằng PWM 31,25 kHz, đảo chiều, tăng/giảm tốc mượt và hai chế độ hoạt động:** Cấu hình `Timer1` xuất xung PWM tần số 31,25 kHz trên ngưỡng nghe được, hỗ trợ chế độ thả trôi khi dừng, đảo chiều an toàn, tăng/giảm tốc theo đường dốc (ramp) và chuyển đổi bảo toàn tốc độ giữa chế độ biến trở (`MODE_POT`) và chế độ nút nhấn/UART (`MODE_BTN`).
-- **`MT3` — Đo tốc độ Encoder qua ngắt ngoài và lọc số EMA cho biến trở:** Thực hiện đếm xung bộ mã hóa vòng quay (Encoder) bằng ngắt ngoài `INT0` kết hợp xác định chiều quay từ kênh B, đọc nguyên tử trong cửa sổ thời gian cố định và áp dụng bộ lọc trung bình trượt hàm mũ (EMA) bằng số nguyên cho tín hiệu ADC từ biến trở điều tốc.
-- **`MT4` — Giám sát đa kênh LCD 16×2 I2C, UART CLI và bảo vệ lỗi phần cứng `~FAULT`:** Triển khai trình điều khiển giao tiếp I2C (qua chip mở rộng PCF8574T [3], [4] tới màn hình LCD 16×2 WC1602A [7], [8]) có cơ chế thoát chờ chống treo bus, xây dựng giao diện dòng lệnh UART (CLI) kèm xuất log định kỳ, và thiết lập logic chốt lỗi khóa công suất tức thì khi chân `~FAULT` tích cực thấp.
-- **`MT5` — Tối ưu firmware, không cảnh báo và xây dựng kịch bản kiểm thử:** Đảm bảo mã nguồn không sử dụng `String`, `float`, `double` hay `<Wire.h>`, biên dịch sạch không cảnh báo trong giới hạn Flash và SRAM của ATmega8L-8P, đồng thời thiết lập đầy đủ kịch bản kiểm thử và khung đánh giá sai số cho phần cứng thực tế.
+- **`MT1` — Thiết kế mạch nguyên lý và mạch in PCB 2 lớp trên KiCad:** Thiết kế sơ đồ nguyên lý và bố trí bo mạch hai lớp tách biệt vùng công suất với vùng tín hiệu. Hệ thống gồm ATmega8L-8P, DRV8872DDA, khối nguồn ổn áp, Encoder và LCD I2C. Đề tài đã xuất bộ tệp sản xuất Gerber.
+- **`MT2` — Điều khiển động cơ DC bằng PWM 31,25 kHz, đảo chiều, tăng/giảm tốc mượt và hai chế độ hoạt động:** Cấu hình `Timer1` xuất xung PWM tần số 31,25 kHz trên ngưỡng nghe được. Hệ thống hỗ trợ chế độ thả trôi khi dừng, đảo chiều an toàn và tăng/giảm tốc theo đường dốc (ramp). Tốc độ được bảo toàn khi chuyển giữa chế độ biến trở `MODE_POT` và chế độ nút nhấn/UART `MODE_BTN`.
+- **`MT3` — Đo tốc độ Encoder qua ngắt ngoài và lọc số EMA cho biến trở:** Đếm xung bộ mã hóa vòng quay (Encoder) bằng ngắt ngoài `INT0` và xác định chiều quay từ kênh B. Số xung được đọc nguyên tử trong cửa sổ thời gian cố định. Áp dụng bộ lọc trung bình trượt hàm mũ (EMA) bằng số nguyên cho tín hiệu ADC từ biến trở điều tốc.
+- **`MT4` — Giám sát đa kênh LCD 16×2 I2C, UART CLI và bảo vệ lỗi phần cứng `~FAULT`:** Triển khai trình điều khiển I2C qua chip mở rộng PCF8574T [3], [4] tới màn hình LCD 16×2 WC1602A [7], [8]. Trình điều khiển có cơ chế thoát chờ chống treo bus. Xây dựng giao diện dòng lệnh UART (CLI) kèm xuất log định kỳ. Logic chốt lỗi khóa công suất khi chân `~FAULT` xuống thấp; việc thăm dò được thực hiện bằng phần mềm trong `loop()`.
+- **`MT5` — Tối ưu firmware, không cảnh báo và xây dựng kịch bản kiểm thử:** Đảm bảo mã nguồn không sử dụng `String`, `float`, `double` hay `<Wire.h>`. Firmware biên dịch sạch, không cảnh báo và nằm trong giới hạn Flash, SRAM của ATmega8L-8P. Đề tài thiết lập bộ 11 ca kiểm thử và khung đánh giá sai số cho giai đoạn đo kiểm.
+
+Bảng 1.1 tổng hợp mười yêu cầu kỹ thuật định lượng của hệ thống. Các giá trị trong bảng là mục tiêu thiết kế kèm phương pháp kiểm chứng tương ứng. Chúng chưa phải kết quả đo thực nghiệm trên bàn thí nghiệm; số liệu đo sẽ được bổ sung trong giai đoạn kiểm tra phần cứng.
+
+*Bảng 1.1: Yêu cầu kỹ thuật định lượng của hệ thống*
+
+| STT | Chỉ tiêu kỹ thuật | Giá trị mục tiêu | Phương pháp kiểm chứng |
+| :--- | :--- | :--- | :--- |
+| 1 | Nguồn cấp động cơ và logic | `VM` từ `6,5–45 V` cho `DRV8872DDA`; `V_IN` cho `LM7805` trong `7–35 V`; nhánh logic `5 V ± 0,2 V` | Kiểm tra sơ đồ nguyên lý và đo đồng hồ vạn năng khi cấp nguồn |
+| 2 | Xung nhịp vi điều khiển | `8 MHz` (`ATmega8L-8P`) | Kiểm tra cấu hình fuse/PlatformIO và đo dao động ký |
+| 3 | Tần số và độ phân giải PWM | `31,25 kHz`, 8-bit (`0–255`), trên ngưỡng nghe `20 kHz` | Kiểm tra cấu hình `Timer1` và đo dao động ký tại `OC1A`/`OC1B` |
+| 4 | Dải điều khiển và tăng/giảm tốc mượt | `0–100%`, ramp `±2%` mỗi `50 ms` (`0–100%` trong `2,5 s`) | Kiểm tra mã nguồn và quan sát nhật ký UART khi đổi tốc độ |
+| 5 | Đo tốc độ Encoder | `INT0` giải mã `1×`, `T_s = 200 ms`, độ phân giải lý thuyết `≈ 0,91 RPM` (`PPR = 330`) | Tính toán lý thuyết và đối chiếu đồng hồ đo tốc độ tham chiếu |
+| 6 | Giao tiếp LCD I2C | `100 kHz` (Standard-mode), có giới hạn chờ chống treo bus | Kiểm tra thanh ghi `TWI` và thử ngắt kết nối dây `SDA`/`SCL` |
+| 7 | Giao tiếp UART CLI | `9600 bps`, `8N1`, sai số baud lý thuyết `< 2%` | Tính toán thanh ghi `UBRR` và kiểm thử trên Serial Terminal |
+| 8 | Bảo vệ lỗi phần cứng `~FAULT` | Chốt lỗi và ngắt PWM khi `PD4` xuống mức thấp | Kéo thử `PD4` xuống `GND` trong kịch bản kiểm thử |
+| 9 | Bộ nhớ và chất lượng mã nguồn | Flash `≤ 7680 B`, SRAM `≤ 1024 B`, `0` cảnh báo, không dùng `String`/`float`/`double`/`<Wire.h>` | Biên dịch PlatformIO/MiniCore và quét tĩnh mã nguồn |
+| 10 | Kích thước mạch in PCB 2 lớp | `≤ 100 mm × 100 mm` | Kiểm tra tệp thiết kế PCB trên KiCad |
 
 ## 1.3 Đối tượng và phạm vi nghiên cứu
 
-**Đối tượng nghiên cứu:** Hệ thống điều khiển và giám sát tốc độ động cơ DC chổi than có gắn Encoder quang tăng dần hai kênh A/B, xây dựng trên nền tảng vi điều khiển ATmega8L-8P ($f_{\text{CPU}} = 8\text{ MHz}$), IC cầu H DRV8872DDA, màn hình LCD 16×2 giao tiếp I2C (PCF8574T) và giao tiếp nối tiếp UART.
+**Đối tượng nghiên cứu:** Hệ thống điều khiển và giám sát tốc độ động cơ DC chổi than có gắn Encoder quang tăng dần hai kênh A/B. Hệ thống xây dựng trên vi điều khiển ATmega8L-8P ($f_{\text{CPU}} = 8\text{ MHz}$), IC cầu H DRV8872DDA, màn hình LCD 16×2 giao tiếp I2C qua PCF8574T và kênh UART.
 
 **Phạm vi thực hiện của đề tài:**
 
-- Thiết kế sơ đồ nguyên lý, tính toán kiểm chứng các linh kiện thụ động chủ chốt, bố trí PCB hai lớp (`85,00 mm × 85,68 mm`) và xuất gói dữ liệu sản xuất Gerber trên phần mềm KiCad.
-- Xây dựng firmware hoàn chỉnh theo kiến trúc mô-đun C/C++ trên PlatformIO/MiniCore, bao gồm điều khiển PWM, ramp, hai chế độ vận hành, đo xung Encoder (giải mã 1× cạnh lên kênh A kết hợp đọc mức kênh B), lọc EMA biến trở, hiển thị LCD I2C, điều khiển/giám sát UART CLI và bảo vệ lỗi `~FAULT`.
-- Kiểm chứng tĩnh mã nguồn, biên dịch kiểm tra tài nguyên bộ nhớ Flash/SRAM, phân tích các sai số lý thuyết và xây dựng bộ 10 ca kiểm thử (`TC01`–`TC10`) cùng khung bảng đo thực nghiệm.
+- Thiết kế sơ đồ nguyên lý, tính toán kiểm chứng các linh kiện thụ động chủ chốt và bố trí PCB hai lớp (`85,00 mm × 85,68 mm`). Xuất gói dữ liệu sản xuất Gerber trên phần mềm KiCad.
+- Xây dựng firmware hoàn chỉnh theo kiến trúc mô-đun C/C++ trên PlatformIO/MiniCore. Firmware gồm điều khiển PWM, ramp, hai chế độ vận hành, đo xung Encoder, lọc EMA biến trở, hiển thị LCD I2C, điều khiển và giám sát UART CLI cùng bảo vệ lỗi `~FAULT`.
+- Kiểm chứng tĩnh mã nguồn, biên dịch kiểm tra tài nguyên bộ nhớ Flash/SRAM và phân tích các sai số lý thuyết. Xây dựng bộ 11 ca kiểm thử (`TC01`–`TC11`) cùng khung bảng đo thực nghiệm.
 
 **Giới hạn và các nội dung chưa thực hiện:**
 
-- **Cấu trúc điều khiển vòng hở có giám sát tốc độ:** Ở phiên bản hiện tại, tín hiệu Encoder chỉ dùng để đo và hiển thị tốc độ quay (RPM) trên LCD/UART, **chưa** triển khai bộ điều khiển vòng kín PI/PID để tự động bù tải khi mô-men hoặc điện áp nguồn thay đổi.
-- **Giải mã Encoder 1×:** Firmware chỉ kích hoạt ngắt ngoài `INT0` (`PD2`) và đọc mức logic chân `PD3`, **chưa** kích hoạt ngắt `INT1` cho giải mã 4× quadrature; tham số `ENCODER_PPR` (mặc định 330 xung/vòng) còn cố định trong tệp cấu hình.
-- **Chưa có dữ liệu đo thực nghiệm:** Tại thời điểm lập báo cáo, bo mạch chưa được hàn lắp để đo đạc thực tế bằng đồng hồ vạn năng, dao động ký hay đồng hồ đo tốc độ tham chiếu; chưa có báo cáo ERC/DRC chính thức từ KiCad và ảnh chụp phần cứng vận hành. Mọi số liệu đo còn thiếu được đánh dấu tường minh bằng thẻ `[cần số liệu: ...]` hoặc `[cần xác minh]` trong các chương liên quan.
+- **Cấu trúc điều khiển vòng hở có giám sát tốc độ:** Ở phiên bản hiện tại, tín hiệu Encoder chỉ dùng để đo và hiển thị tốc độ quay (RPM) trên LCD/UART. Đề tài **chưa** triển khai bộ điều khiển vòng kín PI/PID để tự động bù tải khi mô-men hoặc điện áp nguồn thay đổi.
+- **Giải mã Encoder 1×:** Firmware chỉ kích hoạt ngắt ngoài `INT0` (`PD2`) và đọc mức logic chân `PD3`. Đề tài **chưa** kích hoạt ngắt `INT1` cho giải mã 4× quadrature. Tham số `ENCODER_PPR` mặc định 330 xung/vòng và cố định trong tệp `config.h`. Ngưỡng chết biến trở `POT_DEADBAND_PCT = 2` được định nghĩa trong `motor_control.cpp`.
+- **Chưa có dữ liệu đo thực nghiệm:** Tại thời điểm lập báo cáo, bo mạch chưa được hàn lắp để đo bằng đồng hồ vạn năng, dao động ký hay đồng hồ đo tốc độ tham chiếu. Đề tài cũng chưa có báo cáo ERC/DRC chính thức từ KiCad và ảnh chụp phần cứng vận hành. Các số liệu còn thiếu được đánh dấu một lần tại nơi trình bày chính trong các chương sau.
+- **Bảo vệ `~FAULT` bằng phần mềm:** Chân `~FAULT` được thăm dò trong `loop()` thay vì qua ngắt. Khi vòng lặp bị chặn bởi truyền UART hoặc cập nhật LCD, firmware có thể bỏ sót xung quá dòng thoáng qua khoảng 3 ms của `DRV8872DDA`.
 
 ## 1.4 Phương pháp thực hiện
 
 Để bảo đảm tính nhất quán giữa thiết kế phần cứng, phần mềm và quy trình đánh giá, đề tài áp dụng chuỗi bốn bước kỹ thuật sau:
 
-1. **Khảo sát tài liệu kỹ thuật và lựa chọn linh kiện:** Thu thập, đối chiếu các thông số giới hạn từ datasheet chính thức của vi điều khiển ATmega8L-8P [1], IC cầu H DRV8872DDA [2], bộ mở rộng I/O PCF8574T [3], [4], các linh kiện nguồn/bảo vệ và bộ điều khiển màn hình LCD [7], [8].
-2. **Thiết kế mạch nguyên lý và PCB trên KiCad:** Xây dựng sơ đồ nguyên lý theo từng khối chức năng, kiểm chứng giá trị linh kiện (điện trở kéo lên I2C, hạn dòng đèn nền, điều kiện áp/nhiệt ổn áp tuyến tính), bố trí linh kiện và đi dây trên mạch in hai lớp, sau đó xuất gói tệp Gerber sẵn sàng gia công.
-3. **Lập trình firmware mô-đun trên PlatformIO/MiniCore:** Tổ chức mã nguồn C/C++ tách biệt theo chức năng (`config.h`, `motor_control`, `buttons`, `lcd_i2c`, `uart_cli`, `main.cpp`), sử dụng thanh ghi phần cứng trực tiếp, kiểu số nguyên cố định độ rộng và lập lịch vòng lặp không chặn bằng `millis()`.
-4. **Biên dịch kiểm tra tĩnh, thiết lập kịch bản kiểm thử và phân tích sai số lý thuyết:** Biên dịch firmware bằng `pio.exe run -d firmware` để xác nhận trạng thái thành công, mức sử dụng Flash/SRAM và 0 cảnh báo; quét tĩnh nhằm loại trừ token cấm (`String`, `float`, `double`, `<Wire.h>`); đồng thời tính toán các giới hạn sai số lý thuyết (độ phân giải đo RPM, sai số baud UART, lượng tử hóa PWM 8-bit) và xây dựng quy trình kiểm thử `TC01`–`TC10` chuẩn bị cho nghiệm thu phần cứng.
+1. **Khảo sát tài liệu kỹ thuật và lựa chọn linh kiện:** Thu thập và đối chiếu thông số giới hạn từ datasheet của vi điều khiển ATmega8L-8P [1] và IC cầu H DRV8872DDA [2]. Khảo sát bộ mở rộng I/O PCF8574T [3], [4], các linh kiện nguồn bảo vệ và bộ điều khiển màn hình LCD [7], [8].
+2. **Thiết kế mạch nguyên lý và PCB trên KiCad:** Xây dựng sơ đồ nguyên lý theo từng khối chức năng. Kiểm chứng giá trị linh kiện gồm điện trở kéo lên I2C, hạn dòng đèn nền và điều kiện áp/nhiệt của ổn áp tuyến tính. Sau đó bố trí linh kiện, đi dây trên mạch in hai lớp và xuất gói tệp Gerber.
+3. **Lập trình firmware mô-đun trên PlatformIO/MiniCore:** Tổ chức mã nguồn C/C++ tách biệt theo chức năng gồm `config.h`, `motor_control`, `buttons`, `lcd_i2c`, `uart_cli` và `main.cpp`. Mã nguồn dùng thanh ghi phần cứng trực tiếp và kiểu số nguyên cố định độ rộng. Vòng lặp được lập lịch không chặn bằng `millis()`.
+4. **Biên dịch kiểm tra tĩnh, thiết lập kịch bản kiểm thử và phân tích sai số lý thuyết:** Biên dịch firmware bằng `pio.exe run -d firmware`. Kết quả biên dịch xác nhận trạng thái thành công, mức sử dụng Flash/SRAM và 0 cảnh báo. Quét tĩnh mã nguồn để loại trừ các token cấm `String`, `float`, `double` và `<Wire.h>`. Đề tài tính toán các giới hạn sai số lý thuyết gồm độ phân giải đo RPM, sai số baud UART và lượng tử hóa PWM 8-bit. Quy trình kiểm thử `TC01`–`TC11` được xây dựng để chuẩn bị cho giai đoạn đo kiểm phần cứng.
 
 ## 1.5 Bố cục báo cáo
 
-Ngoài phần mở đầu gồm Tóm tắt, các danh mục tra cứu và Chương 1, báo cáo được cấu trúc thành bốn chương tiếp theo, danh mục Tài liệu tham khảo và hai phụ lục:
+Ngoài phần mở đầu gồm Tóm tắt, các danh mục tra cứu và Chương 1, báo cáo gồm bốn chương tiếp theo, danh mục Tài liệu tham khảo và ba phụ lục:
 
 - **Chương 1 — Mở đầu:** Trình bày bài toán thực tiễn, mục tiêu `MT1`–`MT5`, đối tượng và phạm vi giới hạn, phương pháp thực hiện cùng bố cục báo cáo.
-- **Chương 2 — Tổng quan và cơ sở lý thuyết:** Trình bày nguyên lý điều khiển động cơ DC bằng PWM và cầu H DRV8872DDA, cơ sở đo tốc độ Encoder và lọc số EMA, kiến trúc ngoại vi ATmega8L-8P, giao thức TWI/I2C và UART, cùng bảng tổng hợp thông số bảy nhóm linh kiện chính.
-- **Chương 3 — Thiết kế hệ thống phần cứng và phần mềm:** Mô tả kiến trúc tổng thể, phân bổ 28 chân ATmega8L-8P, thiết kế mạch nguyên lý và tính toán kiểm chứng linh kiện, thông số PCB hai lớp trên KiCad, cũng như kiến trúc mô-đun, lưu đồ vòng lặp không chặn, máy trạng thái và chi tiết cài đặt các mô-đun firmware.
-- **Chương 4 — Triển khai, kiểm thử và đánh giá kết quả:** Báo cáo kết quả đã kiểm chứng về biên dịch và tài nguyên bộ nhớ, trình bày bộ 10 kịch bản kiểm thử (`TC01`–`TC10`), khung bảng đo thực nghiệm chờ bổ sung số liệu, phân tích sai số định lượng lý thuyết và tổng hợp các hạn chế kỹ thuật cần lưu ý khi vận hành.
-- **Chương 5 — Kết luận và hướng phát triển:** Đối chiếu kết quả thực tế với từng mục tiêu `MT1`–`MT5` (tách rõ phần đã hoàn thành và phần chờ đo kiểm), sau đó đề xuất các hướng nâng cấp tiếp theo như điều khiển vòng kín PID, giải mã Encoder 4× và cải tiến tầng nguồn.
+- **Chương 2 — Tổng quan và cơ sở lý thuyết:** Trình bày nguyên lý điều khiển động cơ DC bằng PWM và cầu H DRV8872DDA. Chương cũng trình bày cơ sở đo tốc độ Encoder và lọc số EMA. Phần sau giới thiệu kiến trúc ngoại vi ATmega8L-8P, giao thức TWI/I2C và UART, cùng bảng tổng hợp thông số bảy nhóm linh kiện chính.
+- **Chương 3 — Thiết kế hệ thống phần cứng và phần mềm:** Mô tả kiến trúc tổng thể và phân bổ 28 chân ATmega8L-8P. Chương này trình bày thiết kế mạch nguyên lý và tính toán kiểm chứng linh kiện. Chương cũng trình bày thông số PCB hai lớp trên KiCad, kiến trúc mô-đun, lưu đồ vòng lặp không chặn và máy trạng thái. Phần chi tiết cài đặt các mô-đun firmware nằm ở cuối chương.
+- **Chương 4 — Kết quả thiết kế, kiểm tra trên máy và kế hoạch đo kiểm:** Báo cáo kết quả biên dịch và tài nguyên bộ nhớ đã kiểm chứng trên máy. Chương này trình bày bộ 11 ca kiểm thử (`TC01`–`TC11`), kế hoạch đo kiểm thực nghiệm và phân tích sai số định lượng lý thuyết. Phần cuối chương tổng hợp các hạn chế kỹ thuật cần lưu ý khi vận hành.
+- **Chương 5 — Kết luận và hướng phát triển:** Đối chiếu kết quả với từng mục tiêu `MT1`–`MT5`, tách rõ phần đã hoàn thành và phần chờ đo kiểm. Chương này đề xuất các hướng nâng cấp tiếp theo như điều khiển vòng kín PID, giải mã Encoder 4× và cải tiến tầng nguồn.
 - **Tài liệu tham khảo:** Liệt kê 12 nguồn tài liệu kỹ thuật, datasheet và đặc tả giao thức chuẩn IEEE đã trích dẫn trong báo cáo.
-- **Phụ lục A và Phụ lục B:** Cung cấp danh mục linh kiện (BOM) đầy đủ 44 linh kiện trên PCB (`Bảng A.1`), ánh xạ toàn bộ thanh ghi ATmega8L-8P sử dụng trực tiếp trong firmware (`Bảng B.1`) và cây thư mục dự án.
+- **Ba phụ lục:** Phụ lục A cung cấp danh mục linh kiện (BOM) đầy đủ 44 linh kiện trên PCB tại Bảng A.1. Phụ lục B trình bày ánh xạ thanh ghi ATmega8L-8P và cấu trúc thư mục mã nguồn tại Bảng B.1. Phụ lục C cung cấp phiếu ghi số liệu đo kiểm thực nghiệm gồm Bảng C.1 và Bảng C.2.
 
 ---
 
 # CHƯƠNG 2: TỔNG QUAN VÀ CƠ SỞ LÝ THUYẾT
 
-Chương này trình bày cơ sở lý thuyết và tổng quan các linh kiện cốt lõi của hệ thống điều khiển, giám sát tốc độ động cơ điện một chiều (DC) chổi than sử dụng vi điều khiển (MCU) ATmega8L-8P và IC cầu H DRV8872DDA. Nội dung bao gồm nguyên lý điều chế độ rộng xung (Pulse-Width Modulation — PWM) kết hợp mạch cầu H, cơ sở đo tốc độ bằng bộ mã hóa vòng quay (Encoder) quang hai kênh và lọc số trung bình trượt hàm mũ (Exponential Moving Average — EMA), kiến trúc ngoại vi của ATmega8L-8P, hai giao thức truyền thông nối tiếp TWI/I2C và UART, cùng bảng tổng hợp thông số kỹ thuật đã kiểm chứng của các linh kiện chính trên mạch.
+Chương này trình bày cơ sở lý thuyết và tổng quan linh kiện của hệ thống điều khiển tốc độ động cơ điện một chiều (DC) chổi than. Hệ thống dùng vi điều khiển ATmega8L-8P và IC cầu H DRV8872DDA. Nội dung gồm nguyên lý điều chế độ rộng xung (PWM) kết hợp mạch cầu H và cơ sở đo tốc độ bằng Encoder quang hai kênh. Chương cũng trình bày lọc số trung bình trượt hàm mũ (EMA), kiến trúc ngoại vi của ATmega8L-8P và hai giao thức truyền thông nối tiếp TWI/I2C, UART. Cuối chương là bảng tổng hợp thông số kỹ thuật của các linh kiện chính.
 
 ## 2.1 Nguyên lý điều khiển động cơ DC bằng PWM và mạch cầu H
 
 ### 2.1.1 Nguyên lý điều chỉnh điện áp trung bình bằng PWM
 
-Tốc độ không tải và mô-men của động cơ DC chổi than phụ thuộc trực tiếp vào điện áp đặt lên hai đầu phần ứng. Thay vì hạ áp bằng phần tử tuyến tính làm tiêu tán công suất lớn dưới dạng nhiệt, phương pháp PWM đóng cắt nguồn cấp một chiều $U_{\text{nguồn}}$ theo chu kỳ cố định $T_{\text{PWM}}$ và thay đổi tỷ lệ thời gian dẫn $t_{\text{on}}$ trong mỗi chu kỳ. Do độ tự cảm phần ứng $L_a$ và quán tính cơ học của rô-to đóng vai trò như một bộ lọc thông thấp tự nhiên, dòng điện và tốc độ động cơ đáp ứng theo giá trị điện áp trung bình thay vì dao động tức thời theo từng xung vuông `[cần nguồn: giáo trình truyền động điện hoặc tài liệu ứng dụng điều khiển tốc độ động cơ DC bằng PWM]`.
+Tốc độ không tải và mô-men của động cơ DC chổi than phụ thuộc trực tiếp vào điện áp đặt lên hai đầu phần ứng. Phương pháp PWM đóng cắt nguồn cấp một chiều $U_{\text{nguồn}}$ theo chu kỳ cố định $T_{\text{PWM}}$ và thay đổi tỷ lệ thời gian dẫn $t_{\text{on}}$ trong mỗi chu kỳ. Cách điều chỉnh này tránh tiêu tán công suất lớn dưới dạng nhiệt như bộ hạ áp tuyến tính. Độ tự cảm phần ứng $L_a$ và quán tính cơ học của rô-to tạo vai trò bộ lọc thông thấp tự nhiên. Nhờ đó, dòng điện và tốc độ động cơ đáp ứng theo giá trị điện áp trung bình thay vì dao động theo từng xung vuông `[cần nguồn: giáo trình truyền động điện hoặc tài liệu ứng dụng điều khiển tốc độ động cơ DC bằng PWM]`.
 
-Gọi $D = t_{\text{on}} / T_{\text{PWM}}$ là chu kỳ nhiệm vụ (*duty cycle*, $0 \le D \le 1$). Trong mô hình lý tưởng (bỏ qua điện áp rơi trên khóa bán dẫn và giả thiết dòng phần ứng liên tục), điện áp phần ứng trung bình $U_{\text{tb}}$ đặt lên động cơ được xác định bởi công thức (2.1):
+Gọi $D = t_{\text{on}} / T_{\text{PWM}}$ là chu kỳ nhiệm vụ (*duty cycle*, $0 \le D \le 1$). Trong mô hình lý tưởng (bỏ qua điện áp rơi trên khóa bán dẫn và giả thiết dòng phần ứng liên tục), công thức (2.1) xác định điện áp phần ứng trung bình $U_{\text{tb}}$ đặt lên động cơ:
 
 $$U_{\text{tb}} = D \cdot U_{\text{nguồn}} \tag{2.1}$$
 
-trong đó $U_{\text{tb}}$ là điện áp trung bình cấp cho phần ứng động cơ (V), $D$ là chu kỳ nhiệm vụ không thứ nguyên ($0 \le D \le 1$), và $U_{\text{nguồn}}$ là điện áp nguồn cấp cho tầng công suất cầu H (V; tương ứng ký hiệu $V_M$ trong tài liệu kỹ thuật DRV8872 `[2]`). Trong thực tế vận hành, điện áp hiệu dụng trên cuộn dây phần ứng nhỏ hơn giá trị lý thuyết một lượng tương ứng sụt áp dẫn thuận $I_a \cdot R_{\text{DS(on)}}$ của các khóa MOSFET trong mạch cầu H.
+Trong đó $U_{\text{tb}}$ là điện áp trung bình cấp cho phần ứng động cơ (V). $D$ là chu kỳ nhiệm vụ không thứ nguyên, $0 \le D \le 1$. $U_{\text{nguồn}}$ là điện áp nguồn cấp cho tầng công suất cầu H (V), tương ứng ký hiệu $V_M$ trong tài liệu kỹ thuật DRV8872 `[2]`. Trong thực tế, điện áp hiệu dụng trên cuộn dây phần ứng nhỏ hơn giá trị lý thuyết do sụt áp dẫn thuận $I_a \cdot R_{\text{DS(on)}}$ của các khóa MOSFET trong cầu H.
 
-Lựa chọn tần số sóng mang PWM $f_{\text{PWM}} = 1 / T_{\text{PWM}}$ cần cân bằng hai yêu cầu trái ngược. Nếu tần số quá thấp, độ gợn dòng điện phần ứng tăng gây rung mô-men, đồng thời dải tần từ khoảng 20 Hz đến 20 kHz nằm trong ngưỡng nghe được của tai người nên cuộn dây và lá thép động cơ có thể phát ra tiếng rít khó chịu. Ngược lại, nếu tần số quá cao, tổn hao chuyển mạch trên khóa bán dẫn và nhiễu điện từ (EMI) tăng theo tần số `[cần nguồn: tài liệu hướng dẫn lựa chọn tần số PWM cho động cơ DC chổi than]`.
+Tần số sóng mang PWM $f_{\text{PWM}} = 1 / T_{\text{PWM}}$ cần cân bằng hai yêu cầu trái ngược. Nếu tần số quá thấp, độ gợn dòng phần ứng tăng và gây rung mô-men. Dải tần 20 Hz đến 20 kHz nằm trong ngưỡng nghe của tai người, nên cuộn dây và lá thép động cơ có thể phát tiếng rít khó chịu. Ngược lại, tần số quá cao làm tổn hao chuyển mạch trên khóa bán dẫn và nhiễu điện từ (EMI) tăng theo tần số `[cần nguồn: tài liệu hướng dẫn lựa chọn tần số PWM cho động cơ DC chổi than]`.
 
-Với vi điều khiển ATmega8L-8P chạy ở tần số xung nhịp hệ thống $f_{\text{CPU}} = 8\text{ MHz}$, bộ hẹn giờ/bộ đếm (Timer/Counter) 16-bit `Timer1` cấu hình ở chế độ Fast PWM 8-bit cho phép tạo sóng mang với tần số xác định theo công thức (2.2) `[1]`:
+Vi điều khiển ATmega8L-8P chạy ở tần số xung nhịp hệ thống $f_{\text{CPU}} = 8\text{ MHz}$. Bộ hẹn giờ/bộ đếm 16-bit `Timer1` cấu hình ở chế độ Fast PWM 8-bit tạo sóng mang với tần số xác định theo công thức (2.2) `[1]`:
 
 $$f_{\text{PWM}} = \frac{f_{\text{CPU}}}{N \cdot 256} \tag{2.2}$$
 
-trong đó $f_{\text{CPU}}$ là tần số xung nhịp CPU (Hz), $N$ là hệ số chia tần (*prescaler*) của `Timer1` (không thứ nguyên), và hằng số $256$ ứng với độ phân giải 8-bit ($2^8$ mức đếm từ `0` đến `255`). Khi đặt $f_{\text{CPU}} = 8\,000\,000\text{ Hz}$ và chọn $N = 1$ (`clk/1`), tần số ngõ ra PWM đạt $f_{\text{PWM}} = 8\,000\,000 / 256 = 31\,250\text{ Hz} = 31,25\text{ kHz}$. Mức tần số này vừa nằm trên ngưỡng nghe được (~20 kHz) để loại bỏ tiếng rít động cơ, vừa nằm sâu dưới giới hạn làm việc tối đa 100 kHz của IC cầu H DRV8872DDA `[2]`.
+Trong đó $f_{\text{CPU}}$ là tần số xung nhịp CPU (Hz). $N$ là hệ số chia tần (*prescaler*) của `Timer1`, không thứ nguyên. Hằng số $256$ ứng với độ phân giải 8-bit gồm $2^8$ mức đếm từ `0` đến `255`. Với $f_{\text{CPU}} = 8\,000\,000\text{ Hz}$ và $N = 1$ (`clk/1`), tần số ngõ ra PWM đạt $f_{\text{PWM}} = 8\,000\,000 / 256 = 31\,250\text{ Hz} = 31,25\text{ kHz}$. Mức tần số này nằm trên ngưỡng nghe khoảng 20 kHz để loại bỏ tiếng rít động cơ. Đồng thời, mức này nằm sâu dưới giới hạn làm việc tối đa 100 kHz của IC cầu H DRV8872DDA `[2]`.
 
 ### 2.1.2 Mạch cầu H và bảng chân trị điều khiển IC DRV8872DDA
 
-Động cơ DC chổi than muốn đảo chiều quay phải đảo cực tính điện áp giữa hai đầu phần ứng. Mạch cầu H gồm bốn khóa bán dẫn bố trí thành hai nhánh nửa cầu đối xứng giải quyết yêu cầu này mà không cần nguồn đôi. So với mạch cầu H lắp rời bằng transistor lưỡng cực (BJT) hoặc MOSFET — đòi hỏi mạch kích cực cổng phía cao (*high-side gate driver*), bảo vệ chống trùng dẫn (*shoot-through*) và mạch cảm biến dòng ngoài — IC cầu H tích hợp DRV8872DDA (Texas Instruments) gộp bốn MOSFET công suất, mạch điều khiển logic và khối bảo vệ nội tại trong cùng một gói linh kiện dán bề mặt (SMD) HTSOP-8 có đệm tản nhiệt PowerPAD `[2]`.
+Động cơ DC chổi than muốn đảo chiều quay phải đảo cực tính điện áp giữa hai đầu phần ứng. Mạch cầu H gồm bốn khóa bán dẫn bố trí thành hai nhánh nửa cầu đối xứng, giải quyết yêu cầu này mà không cần nguồn đôi. Mạch cầu H lắp rời bằng BJT hoặc MOSFET đòi hỏi mạch kích cực cổng phía cao, bảo vệ chống trùng dẫn và cảm biến dòng ngoài. Ngược lại, IC DRV8872DDA của Texas Instruments tích hợp cả bốn MOSFET công suất, mạch điều khiển logic và khối bảo vệ nội tại vào gói SMD HTSOP-8 có đệm tản nhiệt PowerPAD `[2]`.
 
-DRV8872DDA hoạt động trong dải điện áp cấp động cơ $V_M$ từ 6,5 V đến 45 V, cho dòng đỉnh tối đa 3,6 A (dòng hiệu dụng liên tục khoảng 2 A RMS theo tài liệu phân phối `[cần xác minh: giá trị dòng liên tục/RMS chính thức trong bảng Recommended Operating Conditions của datasheet SLVSCZ0C]`) `[2]`. Hai ngõ vào điều khiển `IN1` và `IN2` đều tích hợp điện trở kéo xuống nội, bảo đảm cầu H ở trạng thái an toàn khi chân vi điều khiển chưa khởi tạo hoặc ở trạng thái trở kháng cao. Bảng 2.1 tổng hợp bảng chân trị điều khiển của IC DRV8872DDA trích từ datasheet `SLVSCZ0C` `[2]`.
+DRV8872DDA hoạt động trong dải điện áp cấp động cơ $V_M$ từ 6,5 V đến 45 V. IC cho dòng đỉnh tối đa 3,6 A và dòng hiệu dụng liên tục khoảng 2 A RMS theo tài liệu phân phối `[cần xác minh: giá trị dòng liên tục/RMS chính thức trong bảng Recommended Operating Conditions của datasheet SLVSCZ0C]` `[2]`. Hai ngõ vào điều khiển `IN1` và `IN2` đều tích hợp điện trở kéo xuống nội, bảo đảm cầu H ở trạng thái an toàn khi chân vi điều khiển chưa khởi tạo hoặc ở trạng thái trở kháng cao. Bảng 2.1 tổng hợp bảng chân trị điều khiển của IC DRV8872DDA trích từ datasheet `SLVSCZ0C` `[2]`.
 
 *Bảng 2.1: Bảng chân trị điều khiển mạch cầu H DRV8872DDA [2]*
 
@@ -181,48 +205,50 @@ DRV8872DDA hoạt động trong dải điện áp cấp động cơ $V_M$ từ 6
 
 Khi điều khiển tốc độ bằng tín hiệu PWM, có hai cách phối hợp trạng thái tắt xung giữa các chu kỳ dẫn (*decay mode*):
 
-- **PWM kết hợp thả trôi (*Fast decay / Coast*):** Khi quay thuận, `IN1` nhận tín hiệu PWM còn `IN2` giữ ở mức thấp (`0`). Trong khoảng $t_{\text{on}}$ (`IN1=1, IN2=0`), dòng điện đi từ nguồn $V_M$ qua động cơ; trong khoảng $t_{\text{off}}$ (`IN1=0, IN2=0`), cả hai nhánh `OUT1`/`OUT2` chuyển sang trở kháng cao (High-Z), dòng tự cảm cuộn dây suy giảm nhanh qua các đi-ốt ký sinh (*body diodes*) trả năng lượng về nguồn `[2]`. Cách điều khiển này giảm tổn hao dẫn lặp lại và giúp động cơ quay trôi tự nhiên khi chu kỳ nhiệm vụ bằng 0%.
-- **PWM kết hợp phanh động năng (*Slow decay / Brake*):** Khi quay thuận, một ngõ giữ ở mức cao (`1`) và ngõ còn lại đảo PWM (`1`/`0`), luân phiên giữa trạng thái dẫn (`1`/`0` hoặc `0`/`1`) và trạng thái phanh (`1`/`1`). Trong khoảng `1`/`1`, hai MOSFET nhánh thấp nối tắt hai đầu phần ứng, khiến dòng điện tự cảm tuần hoàn chậm qua mạch vòng trở kháng thấp. Phương pháp này giảm độ gợn dòng và giữ tuyến tính tốc độ ở tải nhẹ tốt hơn, nhưng làm tăng nhiệt trên khóa nhánh thấp và ghì hãm rô-to khi giảm nhanh chu kỳ nhiệm vụ.
+- **PWM kết hợp thả trôi (*Fast decay / Coast*):** Khi quay thuận, `IN1` nhận tín hiệu PWM còn `IN2` giữ ở mức thấp `0`. Trong khoảng $t_{\text{on}}$ (`IN1=1, IN2=0`), dòng điện đi từ nguồn $V_M$ qua động cơ. Trong khoảng $t_{\text{off}}$ (`IN1=0, IN2=0`), cả hai nhánh `OUT1`/`OUT2` chuyển sang trạng thái trở kháng cao High-Z. Dòng tự cảm cuộn dây suy giảm nhanh qua các đi-ốt ký sinh (*body diodes*) trả năng lượng về nguồn `[2]`. Cách điều khiển này giảm tổn hao dẫn lặp lại và giúp động cơ quay trôi tự nhiên khi chu kỳ nhiệm vụ bằng 0%.
+- **PWM kết hợp phanh động năng (*Slow decay / Brake*):** Khi quay thuận, một ngõ giữ ở mức cao `1` và ngõ còn lại đảo PWM giữa `1` và `0`. Mạch luân phiên giữa trạng thái dẫn `1`/`0` hoặc `0`/`1` và trạng thái phanh `1`/`1`. Trong trạng thái phanh, hai MOSFET nhánh thấp nối tắt hai đầu phần ứng. Dòng điện tự cảm khi đó tuần hoàn chậm qua mạch vòng trở kháng thấp. Phương pháp này giảm độ gợn dòng và giữ tuyến tính tốc độ ở tải nhẹ tốt hơn. Tuy nhiên, khóa nhánh thấp nóng hơn và rô-to bị ghì hãm khi giảm nhanh chu kỳ nhiệm vụ.
 
-Đối với đề tài này, việc cấp PWM trực tiếp vào `IN1` (`OC1A`) hoặc `IN2` (`OC1B`) trong khi giữ ngõ còn lại ở mức `0` (cấu hình *Coast* khi tắt xung) phù hợp với kiến trúc điều khiển vòng hở có tăng/giảm tốc mượt (*ramp*). Khi đặt chu kỳ nhiệm vụ về 0%, cả hai ngõ đều bằng `0`, trục động cơ thả trôi an toàn và tránh phát sinh xung hãm đột ngột; nếu giữ `IN1 = IN2 = 0` lâu hơn 1 ms, DRV8872DDA còn tự động chuyển sang chế độ ngủ công suất thấp giúp giảm dòng tĩnh `[2]`.
+Đề tài cấp PWM trực tiếp vào `IN1` hoặc `IN2` trên chân `OC1A`/`OC1B` và giữ ngõ còn lại ở mức `0`. Cấu hình này phù hợp với điều khiển vòng hở có tăng/giảm tốc mượt và chọn *Coast* khi tắt xung. Khi đặt chu kỳ nhiệm vụ về 0%, cả hai ngõ đều bằng `0`, trục động cơ thả trôi an toàn và tránh xung hãm đột ngột. Nếu giữ `IN1 = IN2 = 0` lâu hơn 1 ms, DRV8872DDA tự chuyển sang chế độ ngủ công suất thấp giúp giảm dòng tĩnh `[2]`.
 
-Ngoài chức năng điều khiển cầu H, DRV8872DDA cung cấp chân báo lỗi hở máng (*open-drain*) `nFAULT` (ký hiệu `~FAULT` trong báo cáo), tích cực ở mức thấp (*active-LOW*). Do cấu trúc hở máng không có nguồn kéo lên bên trong, mạch ngoài bắt buộc phải bố trí điện trở kéo lên (*pull-up resistor*) lên nguồn logic 5 V để vi điều khiển đọc ổn định mức cao khi bình thường và mức thấp khi xảy ra sự cố `[2]`. Ba cơ chế bảo vệ phần cứng chính được tổng hợp trong Bảng 2.2.
+Ngoài chức năng điều khiển cầu H, DRV8872DDA cung cấp chân báo lỗi hở máng `nFAULT`, ký hiệu `~FAULT` trong báo cáo, tích cực ở mức thấp. Do cấu trúc hở máng không có nguồn kéo lên bên trong, mạch ngoài bắt buộc bố trí điện trở kéo lên lên nguồn logic 5 V. Điện trở này giúp vi điều khiển đọc ổn định mức cao khi bình thường và mức thấp khi xảy ra sự cố `[2]`. Bảng 2.2 tổng hợp ba cơ chế bảo vệ phần cứng chính.
 
 *Bảng 2.2: Cơ chế bảo vệ phần cứng tích hợp trên IC cầu H DRV8872DDA [2]*
 
 | Cơ chế bảo vệ | Điều kiện kích hoạt | Phản ứng của cầu H và chân `nFAULT` | Cơ chế phục hồi |
 | :--- | :--- | :--- | :--- |
-| Khóa sụt áp (**UVLO**) | $V_M < V_{\text{UVLO}}$ | Tắt toàn bộ cầu H; kéo `nFAULT` xuống mức thấp (`LOW`) | Tự phục hồi khi $V_M$ vượt ngưỡng $V_{\text{UVLO}}$ `[cần xác minh: ngưỡng min/typ/max trong SLVSCZ0C]` |
-| Bảo vệ quá dòng (**OCP**) | $I_{\text{OUT}} > I_{\text{OCP}}$ kéo dài hơn $t_{\text{OCP}}$ ($I_{\text{OCP}} \approx 4,5\text{ A}$ typ.) | Ngắt cầu H bảo vệ MOSFET; kéo `nFAULT` xuống `LOW` | Tự thử khởi động lại sau $t_{\text{RETRY}} \approx 3\text{ ms}$ `[cần xác minh: dung sai min/typ/max trong SLVSCZ0C]` |
-| Bảo vệ quá nhiệt (**TSD**) | Nhiệt độ mối nối $T_J > T_{\text{SD}}$ ($T_{\text{SD}} \approx 150\,^\circ\text{C}$ typ.) | Tắt cầu H; kéo `nFAULT` xuống `LOW` | Tự phục hồi khi $T_J < T_{\text{SD}} - T_{\text{HYS}}$ [cần xác minh: giá trị T_SD, T_HYS trong SLVSCZ0C] |
+| Khóa sụt áp (**UVLO**) | $V_M < V_{\text{UVLO}}$ | Tắt toàn bộ cầu H; kéo `nFAULT` xuống mức thấp (`LOW`) | Tự phục hồi khi $V_M$ vượt ngưỡng $V_{\text{UVLO}}$ |
+| Bảo vệ quá dòng (**OCP**) | $I_{\text{OUT}} > I_{\text{OCP}}$ kéo dài hơn $t_{\text{OCP}}$ ($I_{\text{OCP}} \approx 4,5\text{ A}$ typ.) | Ngắt cầu H bảo vệ MOSFET; kéo `nFAULT` xuống `LOW` | Tự thử khởi động lại sau $t_{\text{RETRY}} \approx 3\text{ ms}$ |
+| Bảo vệ quá nhiệt (**TSD**) | Nhiệt độ mối nối $T_J > T_{\text{SD}}$ ($T_{\text{SD}} \approx 150\,^\circ\text{C}$ typ.) | Tắt cầu H; kéo `nFAULT` xuống `LOW` | Tự phục hồi khi $T_J < T_{\text{SD}} - T_{\text{HYS}}$ |
 
-Việc kết hợp chân `nFAULT` với logic chốt lỗi (*fault latch*) trong phần mềm cho phép hệ thống không chỉ dựa vào cơ chế tự thử lại của IC mà còn khóa ngõ ra PWM ngay lập tức cho đến khi người vận hành xác nhận lỗi đã được khắc phục. Mối liên kết giữa các ngoại vi điều khiển trên vi điều khiển ATmega8L-8P và IC cầu H DRV8872DDA được minh họa tổng quan tại Hình 2.1.
+Giá trị chính xác của các ngưỡng UVLO, OCP và TSD cùng các thời gian trễ liên quan cần xác minh trong bảng Electrical Characteristics của datasheet SLVSCZ0C `[cần xác minh: các ngưỡng UVLO, OCP, TSD và T_HYS trong bảng Electrical Characteristics của SLVSCZ0C]`.
 
-> **[VỊ TRÍ CHÈN HÌNH 2.1]**
-> - **Nội dung cần thể hiện:** Khối CPU lõi AVR 8-bit, bộ nhớ Flash/SRAM/EEPROM, `Timer1` (`OC1A`/`PB1`, `OC1B`/`PB2`), ngắt ngoài `INT0`/`PD2` và chân đọc chiều `PD3`, `ADC0`/`PC0`, khối `TWI` (`PC4`/`PC5`), khối `USART` (`PD0`/`PD1`), chân đọc lỗi `PD4` nối `nFAULT` (kèm điện trở kéo lên) và đường điều khiển `IN1`/`IN2` tới cầu H DRV8872DDA cấp nguồn $V_M$ và xuất `OUT1`/`OUT2` tới động cơ DC.
-> - **Nguồn đề xuất:** Tự vẽ minh họa theo datasheet ATmega8L `[1]` và DRV8872 `[2]` (khung ảnh placeholder chờ bổ sung trước khi nộp).
+Việc kết hợp chân `nFAULT` với logic chốt lỗi trong phần mềm cho phép hệ thống khóa ngõ ra PWM ngay lập tức khi có lỗi. Hệ thống chỉ mở lại ngõ ra sau khi người vận hành xác nhận đã khắc phục lỗi. Cách làm này bổ sung cơ chế bảo vệ ngoài tính năng tự thử lại của IC. Hình 2.1 minh họa mối liên kết giữa các ngoại vi điều khiển trên ATmega8L-8P và IC cầu H DRV8872DDA.
 
-*Hình 2.1: Sơ đồ khối ngoại vi liên quan trên vi điều khiển ATmega8L-8P và IC cầu H DRV8872DDA*
+![Sơ đồ khối ngoại vi liên quan trên vi điều khiển ATmega8L-8P và IC cầu H DRV8872DDA](figures/fig_00_mcu_hbridge_block.png)
+
+*Hình 2.1: Sơ đồ khối ngoại vi liên quan trên vi điều khiển ATmega8L-8P và IC cầu H DRV8872DDA.*
+
+Sơ đồ cho thấy `Timer1` xuất PWM trên `OC1A`/`PB1` và `OC1B`/`PB2` tới `IN1`/`IN2` của DRV8872DDA. `INT0`/`PD2` nhận cạnh lên Encoder với `PD3` đọc chiều quay, `PD4` giám sát `nFAULT` qua điện trở kéo lên 5 V, còn `ADC0`/`PC0` đọc biến trở điều tốc, `TWI` giao tiếp LCD và `USART` phục vụ giao diện dòng lệnh.
 
 ## 2.2 Nguyên lý đo tốc độ bằng Encoder quang 2 kênh và lọc số EMA
 
 ### 2.2.1 Cấu tạo tín hiệu Encoder quang tăng dần và phép đo tốc độ RPM
 
-Bộ mã hóa vòng quay quang học tăng dần (*incremental optical rotary encoder*) gồm đĩa mã có các rãnh sáng–tối phân bố đều trên chu vi, hai cặp phát–thu quang điện đặt lệch nhau về mặt cơ học để tạo ra hai chuỗi xung vuông kênh `A` và kênh `B` lệch pha nhau $90^\circ$ điện (*quadrature signals*) `[cần nguồn: tài liệu kỹ thuật cảm biến Encoder quang tăng dần]`. Số rãnh trên một vòng quay quyết định thông số độ phân giải cơ bản **PPR** (*Pulses Per Revolution*, đơn vị: xung/vòng).
+Bộ mã hóa vòng quay quang học tăng dần (*incremental optical rotary encoder*) gồm đĩa mã có các rãnh sáng–tối phân bố đều trên chu vi. Hai cặp phát–thu quang điện đặt lệch nhau về mặt cơ học tạo ra hai chuỗi xung vuông kênh `A` và kênh `B` lệch pha nhau $90^\circ$ điện (*quadrature signals*) `[cần nguồn: tài liệu kỹ thuật cảm biến Encoder quang tăng dần]`. Số rãnh trên một vòng quay quyết định độ phân giải cơ bản **PPR** (*Pulses Per Revolution*, đơn vị: xung/vòng).
 
-Nhờ góc lệch pha $90^\circ$, thứ tự xuất hiện sườn xung giữa kênh `A` và kênh `B` xác định trực tiếp chiều quay của trục động cơ: khi quay theo một chiều, tại thời điểm kênh `A` chuyển từ mức thấp lên mức cao (cạnh lên), kênh `B` đang ở mức logic thấp (hoặc cao tùy quy ước lắp đặt); khi quay ngược lại, tại cạnh lên kênh `A`, trạng thái logic của kênh `B` đảo ngược lại.
+Góc lệch pha $90^\circ$ làm thứ tự xuất hiện sườn xung giữa kênh `A` và kênh `B` xác định trực tiếp chiều quay trục động cơ. Khi quay theo một chiều, tại cạnh lên kênh `A`, kênh `B` có mức logic thấp hoặc cao tùy quy ước lắp đặt. Khi quay ngược lại, tại cạnh lên kênh `A`, trạng thái logic của kênh `B` đảo ngược.
 
-Phương pháp đo tần số xung trong cửa sổ thời gian cố định (*M-method*) đếm tổng số xung $N_{\text{xung}}$ thu được trong chu kỳ lấy mẫu $T_s$ (đơn vị: ms). Tốc độ quay tính theo vòng/phút (RPM) được xác định theo công thức (2.3):
+Phương pháp đo tần số xung trong cửa sổ thời gian cố định *M-method* đếm tổng số xung $N_{\text{xung}}$ thu được trong chu kỳ lấy mẫu $T_s$, đơn vị ms. Công thức (2.3) xác định tốc độ quay theo vòng/phút (RPM):
 
 $$\text{RPM} = \frac{N_{\text{xung}} \cdot 60\,000}{\text{PPR} \cdot T_s} \tag{2.3}$$
 
-trong đó $N_{\text{xung}}$ là số xung có dấu (hoặc số xung cộng/trừ theo chiều quay) đếm được trong một chu kỳ lấy mẫu (xung), $\text{PPR}$ là số xung trên một vòng quay của Encoder (xung/vòng; hằng số `ENCODER_PPR` trong mã nguồn), $T_s$ là chu kỳ lấy mẫu đo tốc độ (ms; hằng số `ENCODER_SAMPLE_MS`), và hệ số $60\,000$ quy đổi từ đơn vị $\text{ms}$ sang phút ($1\text{ phút} = 60\,000\text{ ms}$). Kiểm tra thứ nguyên cho thấy $\frac{[\text{xung}] \cdot [\text{ms/phút}]}{[\text{xung/vòng}] \cdot [\text{ms}]} = [\text{vòng/phút}]$, hoàn toàn nhất quán.
+Trong đó $N_{\text{xung}}$ là số xung có dấu đếm được trong một chu kỳ lấy mẫu (xung). $\text{PPR}$ là số xung trên một vòng quay của Encoder (xung/vòng), tương ứng hằng số `ENCODER_PPR`. $T_s$ là chu kỳ lấy mẫu đo tốc độ (ms), tương ứng hằng số `ENCODER_SAMPLE_MS`. Hệ số $60\,000$ quy đổi từ mili-giây sang phút, vì $1\text{ phút} = 60\,000\text{ ms}$. Kiểm tra thứ nguyên cho thấy $\frac{[\text{xung}] \cdot [\text{ms/phút}]}{[\text{xung/vòng}] \cdot [\text{ms}]} = [\text{vòng/phút}]$, hoàn toàn nhất quán.
 
-Lựa chọn $T_s$ luôn tồn tại sự đánh đổi giữa độ phân giải và độ trễ cập nhật: $T_s$ càng lớn thì sai số lượng tử hóa $\pm 1$ xung gây sai lệch RPM càng nhỏ, nhưng thời gian đáp ứng hiển thị và điều khiển lại chậm đi. Với thông số cấu hình mặc định trong `config.h` gồm $T_s = 200\text{ ms}$ và $\text{PPR} = 330\text{ xung/vòng}$ (cần hiệu chỉnh theo động cơ lắp thực tế), độ phân giải tối thiểu ứng với $N_{\text{xung}} = 1$ xung đạt $60\,000 / (330 \times 200) \approx 0,91\text{ vòng/phút}$, đồng thời hệ thống cập nhật giá trị tốc độ 5 lần mỗi giây.
+Lựa chọn $T_s$ luôn có sự đánh đổi giữa độ phân giải và độ trễ cập nhật. Khi $T_s$ lớn hơn, sai số lượng tử hóa $\pm 1$ xung gây sai lệch RPM nhỏ hơn. Đổi lại, thời gian đáp ứng hiển thị và điều khiển chậm hơn. Với cấu hình mặc định trong `config.h` gồm $T_s = 200\text{ ms}$ và $\text{PPR} = 330\text{ xung/vòng}$, cần hiệu chỉnh theo động cơ lắp thực tế. Độ phân giải tối thiểu ứng với $N_{\text{xung}} = 1$ xung đạt $60\,000 / (330 \times 200) \approx 0,91\text{ vòng/phút}$. Hệ thống cập nhật giá trị tốc độ 5 lần mỗi giây.
 
 ### 2.2.2 So sánh giải mã 1× cạnh lên kênh A và giải mã vuông pha 4×
 
-Từ cùng hai chuỗi xung kênh `A` và kênh `B` lệch pha $90^\circ$, bộ giải mã trong vi điều khiển có thể khai thác theo chế độ **1×** (chỉ bắt một loại sườn trên một kênh), **2×** (bắt cả cạnh lên và cạnh xuống trên một kênh) hoặc **4× quadrature** (bắt đồng thời cả cạnh lên và cạnh xuống trên cả hai kênh `A` và `B`). Bảng 2.3 đối chiếu hai phương án thường gặp nhất là giải mã **1×** (mà firmware hiện tại của đề tài áp dụng) và giải mã **4×**.
+Từ hai chuỗi xung kênh `A` và kênh `B` lệch pha $90^\circ$, bộ giải mã có thể khai thác theo ba chế độ. Chế độ **1×** chỉ bắt một loại sườn trên một kênh. Chế độ **2×** bắt cả cạnh lên và cạnh xuống trên một kênh. Chế độ **4× quadrature** bắt đồng thời cả hai cạnh trên cả hai kênh `A` và `B`. Bảng 2.3 đối chiếu hai phương án thường gặp nhất là giải mã **1×** và giải mã **4×**; firmware hiện tại của đề tài áp dụng giải mã 1×.
 
 *Bảng 2.3: So sánh giải mã Encoder 1× cạnh lên kênh A và giải mã vuông pha 4×*
 
@@ -234,300 +260,336 @@ Từ cùng hai chuỗi xung kênh `A` và kênh `B` lệch pha $90^\circ$, bộ 
 | Tải CPU do trình phục vụ ngắt (ISR) | Thấp (1 ngắt/chu kỳ xung) | Cao gấp 4 lần (4 ngắt/chu kỳ xung) |
 | Khả năng lọc nhiễu rung tại ranh giới sườn | Nhạy hơn nếu kênh `A` nhiễu đúng sườn lên | Có thể dùng bảng chuyển trạng thái 4-bit loại bỏ chuyển đổi bất hợp lệ |
 
-Trong mã nguồn hiện tại của đề tài, `ENC_A_PIN` (`PD2`) nối vào ngắt ngoài `INT0` cấu hình bắt **cạnh lên**, và trong trình phục vụ ngắt `ISR(INT0_vect)` vi điều khiển chỉ đọc mức logic của `ENC_B_PIN` (`PD3`) để tăng hoặc giảm bộ đếm `enc_ticks`. Dù phần cứng có thể kết nối `PD3` với chân vật lý `INT1`, phiên bản firmware này **không** kích hoạt ngắt `INT1` và **không** thực hiện giải mã 4× quadrature. Cách làm 1× giúp giảm tải ngắt trên lõi AVR 8 MHz khi động cơ quay nhanh, giữ đơn giản hàm đếm nguyên và vẫn đạt độ phân giải lý thuyết dưới 1 vòng/phút với $\text{PPR} = 330$, $T_s = 200\text{ ms}$. Nếu cần đo chính xác hơn ở vùng tốc độ rất thấp, hệ thống có thể mở rộng sang chế độ 2× hoặc 4× bằng cách kích hoạt thêm `INT1` ở giai đoạn phát triển sau. Dạng sóng điều khiển PWM và quan hệ lệch pha $90^\circ$ giữa hai kênh xung Encoder làm cơ sở cho việc giải mã chiều quay được trình bày ở Hình 2.2.
+Trong mã nguồn hiện tại, `ENC_A_PIN` (`PD2`) nối vào ngắt ngoài `INT0` cấu hình bắt cạnh lên. Trong trình phục vụ ngắt `ISR(INT0_vect)`, vi điều khiển chỉ đọc mức logic của `ENC_B_PIN` (`PD3`) để tăng hoặc giảm bộ đếm `enc_ticks`. Phần cứng có thể kết nối `PD3` với chân vật lý `INT1`, nhưng firmware này không kích hoạt `INT1` và không thực hiện giải mã 4× quadrature. Cách làm 1× giúp giảm tải ngắt trên lõi AVR 8 MHz khi động cơ quay nhanh. Hàm đếm nguyên cũng đơn giản hơn, trong khi độ phân giải lý thuyết vẫn dưới 1 vòng/phút với $\text{PPR} = 330$ và $T_s = 200\text{ ms}$. Nếu cần đo chính xác hơn ở vùng tốc độ rất thấp, hệ thống có thể mở rộng sang chế độ 2× hoặc 4× bằng cách kích hoạt thêm `INT1` ở giai đoạn phát triển sau. Hình 2.2 trình bày dạng sóng điều khiển PWM và quan hệ lệch pha $90^\circ$ giữa hai kênh Encoder, làm cơ sở cho việc giải mã chiều quay.
 
-> **[VỊ TRÍ CHÈN HÌNH 2.2]**
-> - **Nội dung cần thể hiện:** (a) Dạng sóng PWM tại `IN1`/`IN2` ở chu kỳ nhiệm vụ minh họa (ví dụ $D = 30\%$ và $D = 75\%$, chu kỳ $T_{\text{PWM}} = 32\,\mu\text{s}$ ứng với $f_{\text{PWM}} = 31,25\text{ kHz}$), minh họa điện áp trung bình $U_{\text{tb}}$; (b) Hai chuỗi xung vuông kênh `A` và `B` lệch pha $90^\circ$ cho trường hợp quay thuận và quay ngược, đánh dấu các thời điểm cạnh lên của kênh `A` nơi `ISR(INT0_vect)` lấy mẫu mức logic kênh `B`.
-> - **Nguồn đề xuất:** Tự vẽ minh họa nguyên lý (khung ảnh placeholder chờ bổ sung trước khi nộp).
+![Dạng sóng PWM điều khiển động cơ DC và xung vuông hai pha A/B từ Encoder quang](figures/fig_00_pwm_encoder_waveforms.png)
 
-*Hình 2.2: Dạng sóng PWM điều khiển động cơ DC và xung vuông hai pha A/B từ Encoder quang*
+*Hình 2.2: Dạng sóng PWM điều khiển động cơ DC và xung vuông hai pha A/B từ Encoder quang.*
+
+Ở tần số 31,25 kHz (chu kỳ 32 µs), hai giá trị chu kỳ nhiệm vụ 30% và 75% tạo điện áp trung bình $U_{\text{tb}}$ lần lượt bằng 0,3 và 0,75 lần $V_M$. Hai kênh Encoder `A` và `B` lệch pha $90^\circ$; cạnh lên kênh `A` mà `ISR(INT0_vect)` lấy mẫu mức kênh `B` phân biệt chiều quay nhờ đảo trạng thái `B` giữa hai chiều.
 
 ### 2.2.3 Nguyên lý lọc số trung bình trượt hàm mũ (EMA) bằng dịch bit
 
-Tín hiệu điện áp từ biến trở điều tốc đưa vào bộ chuyển đổi tương tự – số (ADC) thường chịu ảnh hưởng bởi nhiễu nguồn và nhiễu chuyển mạch từ tầng công suất cầu H, dẫn đến giá trị số dao động nhỏ quanh điểm đặt ngay cả khi người dùng không xoay núm. Để làm mịn tín hiệu mà không tốn nhiều bộ nhớ đệm như lọc trung bình trượt cửa sổ (*moving average*) hay tiêu tốn tài nguyên dấu phẩy động trên MCU 8-bit, đề tài sử dụng bộ lọc số trung bình trượt hàm mũ (EMA) thực thi hoàn toàn bằng phép tính số nguyên dịch bit `[cần nguồn: tài liệu xử lý tín hiệu số về bộ lọc IIR bậc một / EMA số nguyên]`.
+Tín hiệu điện áp từ biến trở điều tốc đưa vào bộ chuyển đổi tương tự – số (ADC) thường chịu nhiễu nguồn và nhiễu chuyển mạch từ tầng cầu H. Nhiễu này làm giá trị số dao động nhỏ quanh điểm đặt ngay cả khi người dùng không xoay núm. Lọc trung bình trượt cửa sổ cần nhiều bộ nhớ đệm, còn tính toán dấu phẩy động tiêu tốn tài nguyên trên MCU 8-bit. Đề tài sử dụng bộ lọc số trung bình trượt hàm mũ (EMA) thực thi hoàn toàn bằng phép tính số nguyên dịch bit `[cần nguồn: tài liệu xử lý tín hiệu số về bộ lọc IIR bậc một / EMA số nguyên]`.
 
-Phương trình sai phân của bộ lọc EMA dạng dịch bit được viết như công thức (2.4):
+Công thức (2.4) viết phương trình sai phân của bộ lọc EMA dạng dịch bit:
 
 $$y[k] = y[k-1] + \frac{x[k] - y[k-1]}{2^s} \tag{2.4}$$
 
-trong đó $x[k]$ là mẫu ADC thô đọc được ở lần lấy mẫu thứ $k$ ($0 \le x[k] \le 1023$, đơn vị: LSb), $y[k]$ và $y[k-1]$ lần lượt là giá trị sau lọc ở bước hiện tại và bước trước đó (LSb), và $s$ là hệ số dịch bit nguyên dương (không thứ nguyên; hằng số `POT_SMOOTH_SHIFT` trong `config.h`). Viết lại công thức (2.4) dưới dạng lọc thông thấp IIR bậc một quen thuộc $y[k] = (1 - \alpha)\,y[k-1] + \alpha\,x[k]$ cho thấy hệ số trọng số tương đương là $\alpha = 2^{-s}$.
+Trong đó $x[k]$ là mẫu ADC thô ở lần lấy mẫu thứ $k$, với $0 \le x[k] \le 1023$ và đơn vị LSb. $y[k]$ và $y[k-1]$ lần lượt là giá trị sau lọc ở bước hiện tại và bước trước, cùng đơn vị LSb. $s$ là hệ số dịch bit nguyên dương, không thứ nguyên, tương ứng hằng số `POT_SMOOTH_SHIFT` trong `config.h`. Biến đổi công thức (2.4) về dạng lọc thông thấp IIR bậc một $y[k] = (1 - \alpha)\,y[k-1] + \alpha\,x[k]$ cho thấy hệ số trọng số tương đương là $\alpha = 2^{-s}$.
 
-Khi chọn $s = 2$ (`POT_SMOOTH_SHIFT = 2`), hệ số làm mịn là $\alpha = 1/4 = 0,25$ và phép chia cho $2^s = 4$ được trình biên dịch chuyển thành phép dịch phải số học 2 bit. Giải pháp này chỉ yêu cầu lưu đúng một biến trạng thái $y[k-1]$, triệt tiêu hiệu quả các xung nhiễu tức thời mà vẫn giữ độ trễ đáp ứng hợp lý khi người vận hành thay đổi biến trở. Lưu ý rằng ở phép tính số nguyên, phần dư khi chia cho $2^s$ có thể làm giá trị lọc dừng lệch tối đa $(2^s - 1)$ đơn vị LSb so với $x[k]$; trong hệ thống này, vùng chết biến trở (`POT_DEADBAND_PCT = 2%`) giúp che khuất sai số làm tròn nhỏ đó ở gần ngưỡng 0%.
+Khi chọn $s = 2$, tức `POT_SMOOTH_SHIFT = 2`, hệ số làm mịn là $\alpha = 1/4 = 0,25$. Trình biên dịch chuyển phép chia cho $2^s = 4$ thành phép dịch phải số học 2 bit. Giải pháp này chỉ cần lưu một biến trạng thái $y[k-1]$ và triệt tiêu hiệu quả các xung nhiễu tức thời. Độ trễ đáp ứng vẫn hợp lý khi người vận hành thay đổi biến trở. Ở phép tính số nguyên, phần dư khi chia cho $2^s$ có thể làm giá trị lọc dừng lệch tối đa $(2^s - 1)$ đơn vị LSb so với $x[k]$. Trong hệ thống này, `motor_control.cpp` định nghĩa vùng chết biến trở `POT_DEADBAND_PCT` bằng 2%; vùng chết này giúp che khuất sai số làm tròn nhỏ ở gần ngưỡng 0%.
 
 ## 2.3 Kiến trúc vi điều khiển ATmega8L-8P
 
-ATmega8L-8P là vi điều khiển 8-bit thuộc họ AVR của Atmel (nay thuộc Microchip Technology), hoạt động theo kiến trúc tập lệnh rút gọn (RISC) với kiến trúc Harvard tách riêng bus lệnh và bus dữ liệu `[1]`. Lõi AVR tích hợp 130 lệnh, trong đó đa số lệnh thực thi trong một chu kỳ xung nhịp kết hợp 32 thanh ghi làm việc đa dụng 8-bit `[1]`.
+ATmega8L-8P là vi điều khiển 8-bit họ AVR của Atmel, nay thuộc Microchip Technology. Chip hoạt động theo kiến trúc tập lệnh rút gọn (RISC) với kiến trúc Harvard tách riêng bus lệnh và bus dữ liệu `[1]`. Lõi AVR tích hợp 130 lệnh, trong đó đa số lệnh thực thi trong một chu kỳ xung nhịp kết hợp 32 thanh ghi làm việc đa dụng 8-bit `[1]`.
 
-Khác với phiên bản tiêu chuẩn ATmega8 (chỉ định hoạt động ở $4,5\text{–}5,5\text{ V}$ với xung nhịp $0\text{–}16\text{ MHz}$), hậu tố **`L`** trên **ATmega8L-8P** chỉ phiên bản điện áp thấp hoạt động ổn định trong dải $V_{CC} = 2,7\text{–}5,5\text{ V}$ với tần số tối đa **8 MHz**; hậu tố **`P`** chỉ kiểu đóng gói cắm lỗ hai hàng chân PDIP-28 (thuận tiện cho lắp ráp, thay thế và gỡ lỗi đồ án) `[1]`. Ở mức nguồn logic 5 V của bo mạch, việc giữ đúng giới hạn tần số $f_{\text{CPU}} = 8\text{ MHz}$ đảm bảo vi điều khiển vận hành đúng đặc tả nhà sản xuất.
+Phiên bản tiêu chuẩn ATmega8 chỉ định hoạt động ở $4,5\text{–}5,5\text{ V}$ với xung nhịp $0\text{–}16\text{ MHz}$. Hậu tố **`L`** trên **ATmega8L-8P** chỉ phiên bản điện áp thấp hoạt động ổn định trong dải $V_{CC} = 2,7\text{–}5,5\text{ V}$ và tần số tối đa **8 MHz**. Hậu tố **`P`** chỉ kiểu đóng gói cắm lỗ hai hàng chân PDIP-28, thuận tiện cho lắp ráp, thay thế và gỡ lỗi đồ án `[1]`. Ở mức nguồn logic 5 V của bo mạch, việc giữ đúng giới hạn $f_{\text{CPU}} = 8\text{ MHz}$ bảo đảm vi điều khiển vận hành đúng đặc tả nhà sản xuất.
 
 Tài nguyên bộ nhớ trong của ATmega8L-8P khá hạn chế so với các dòng MCU 32-bit hiện đại `[1]`:
 
-- **Bộ nhớ chương trình Flash (ISP):** **8 KB** (cho phép nạp lại trong mạch qua giao diện ISP; phần khả dụng thực tế cho mã ứng dụng sau khi trừ bộ nạp khởi động *bootloader* MiniCore là 7680 B).
-- **Bộ nhớ dữ liệu tĩnh SRAM:** **1 KB** (1024 B) dùng chung cho biến toàn cục, vùng đệm giao tiếp và ngăn xếp (*stack*) gọi hàm/ngắt.
-- **Bộ nhớ bất biến EEPROM:** **512 B** (hỗ trợ lưu thông số cấu hình khi mất nguồn).
+- **Bộ nhớ chương trình Flash (ISP):** **8 KB**, cho phép nạp lại trong mạch qua giao diện ISP. Sau khi trừ bộ nạp khởi động *bootloader* MiniCore, phần khả dụng cho mã ứng dụng là 7680 B.
+- **Bộ nhớ dữ liệu tĩnh SRAM:** **1 KB**, tức 1024 B, dùng chung cho biến toàn cục, vùng đệm giao tiếp và ngăn xếp *stack* gọi hàm/ngắt.
+- **Bộ nhớ bất biến EEPROM:** **512 B**, hỗ trợ lưu thông số cấu hình khi mất nguồn.
 
-Chính giới hạn 7680 B Flash ứng dụng và 1024 B SRAM chi phối trực tiếp thiết kế phần mềm ở Chương 3: firmware phải dùng kiểu số nguyên, tránh đối tượng cấp phát động `String`, tránh thư viện dấu phẩy động (`float`/`double`), đưa chuỗi hằng vào Flash và viết trình điều khiển ngoại vi ở mức thanh ghi thay vì dựa vào các thư viện Arduino nặng nề.
+Giới hạn 7680 B Flash ứng dụng và 1024 B SRAM chi phối trực tiếp thiết kế phần mềm ở Chương 3. Firmware phải dùng kiểu số nguyên và tránh đối tượng cấp phát động `String`. Mã nguồn cũng tránh thư viện dấu phẩy động `float`/`double`, đưa chuỗi hằng vào Flash và viết trình điều khiển ngoại vi ở mức thanh ghi thay vì dùng thư viện Arduino nặng nề.
 
-Trên kiểu đóng gói PDIP-28, ATmega8L-8P cung cấp **23 chân I/O** lập trình được cùng tập ngoại vi đáp ứng trọn vẹn bài toán điều khiển và giám sát động cơ DC `[1]`:
+ATmega8L-8P cung cấp **23 chân I/O** lập trình được trong kiểu gói PDIP-28, đủ đáp ứng bài toán điều khiển và giám sát động cơ DC `[1]`:
 
-- **Hệ thống bộ hẹn giờ/bộ đếm (Timer/Counter):** Hai bộ 8-bit (`Timer0`, `Timer2`) và **một bộ 16-bit (`Timer1`)** hỗ trợ prescaler, so sánh đầu ra (*output compare*) và bắt xung (*input capture*), cung cấp tổng cộng 3 kênh PWM phần cứng. Đề tài sử dụng `Timer1` với hai kênh `OC1A` (`PB1`) và `OC1B` (`PB2`) ở chế độ Fast PWM 8-bit để xuất cặp tín hiệu kích đồng bộ và cùng tần số 31,25 kHz cho `IN1`/`IN2` của DRV8872DDA.
-- **Bộ chuyển đổi tương tự – số (ADC):** Phiên bản PDIP-28 hỗ trợ **6 kênh ADC độ phân giải 10-bit** (bản TQFP/QFN có 8 kênh) `[1]`. Kênh `ADC0` (`PC0`) với điện áp tham chiếu `AVcc` đọc vị trí biến trở điều tốc (0–1023 mức LSb). Lưu ý theo datasheet ATmega8L `[1]`, để giữ độ chính xác 10-bit cần chọn prescaler ADC sao cho xung nhịp ADC nằm trong dải $50\text{–}200\text{ kHz}$; với $f_{\text{CPU}} = 8\text{ MHz}$ và bộ chia `clk/128`, tần số ADC đạt $62,5\text{ kHz}$ đúng trong dải khuyến nghị.
-- **Ngắt ngoài (`INT0`, `INT1`):** Hai chân ngắt ngoài chuyên dụng đặt tại `PD2` (`INT0`) và `PD3` (`INT1`), cho phép cấu hình kích hoạt theo mức thấp, đổi trạng thái logic, cạnh xuống hoặc cạnh lên `[1]`. Đề tài dùng `INT0` ở chế độ cạnh lên để đếm xung Encoder tức thời mà không bỏ sót xung khi vòng lặp chính đang cập nhật LCD hoặc UART.
-- **Ngoại vi giao tiếp nối tiếp:** Tích hợp sẵn bộ **USART** (lưu ý ATmega8L chỉ có **một** bộ USART lập trình được, không đánh số `USART0` như trên ATmega328P) `[1]`, giao diện **TWI** tương thích chuẩn I2C `[1]`, và giao diện nối tiếp đồng bộ **SPI** (dùng nạp chương trình ISP). Ngoài ra chip còn có Watchdog Timer, bộ so sánh tương tự (*Analog Comparator*) và 5 chế độ tiết kiệm năng lượng (ngủ).
+- **Hệ thống bộ hẹn giờ/bộ đếm:** Hai bộ 8-bit `Timer0`, `Timer2` và một bộ 16-bit `Timer1` hỗ trợ prescaler, so sánh đầu ra và bắt xung, cung cấp tổng cộng 3 kênh PWM phần cứng. Đề tài dùng `Timer1` với hai kênh `OC1A` trên `PB1` và `OC1B` trên `PB2` ở chế độ Fast PWM 8-bit. Hai kênh xuất cặp tín hiệu kích đồng bộ, cùng tần số 31,25 kHz cho `IN1`/`IN2` của DRV8872DDA.
+- **Bộ chuyển đổi tương tự – số (ADC):** Phiên bản PDIP-28 hỗ trợ **6 kênh ADC 10-bit**; bản TQFP/QFN có 8 kênh `[1]`. Kênh `ADC0` (`PC0`) với điện áp tham chiếu `AVcc` đọc vị trí biến trở điều tốc trong dải 0–1023 LSb. Datasheet ATmega8L `[1]` khuyến nghị chọn prescaler để xung nhịp ADC nằm trong dải $50\text{–}200\text{ kHz}$ khi cần độ chính xác 10-bit. Với $f_{\text{CPU}} = 8\text{ MHz}$ và bộ chia `clk/128`, tần số ADC đạt $62,5\text{ kHz}$, đúng trong dải khuyến nghị.
+- **Ngắt ngoài:** Hai chân ngắt ngoài chuyên dụng là `INT0` trên `PD2` và `INT1` trên `PD3`, cho phép cấu hình kích hoạt theo mức thấp, đổi trạng thái logic, cạnh xuống hoặc cạnh lên `[1]`. Đề tài dùng `INT0` ở chế độ cạnh lên để đếm xung Encoder tức thời, không bỏ sót xung khi vòng lặp chính cập nhật LCD hoặc UART.
+- **Ngoại vi giao tiếp nối tiếp:** Chip tích hợp sẵn bộ **USART** và giao diện **TWI** tương thích chuẩn I2C `[1]`. Lưu ý ATmega8L chỉ có một bộ USART lập trình được, không đánh số `USART0` như trên ATmega328P. Chip còn có giao diện nối tiếp đồng bộ **SPI** dùng nạp chương trình ISP, Watchdog Timer, bộ so sánh tương tự và 5 chế độ tiết kiệm năng lượng.
 
 ## 2.4 Các giao thức truyền thông nối tiếp
 
 ### 2.4.1 Giao tiếp hai dây I2C / TWI (Standard-mode 100 kHz)
 
-I2C (*Inter-Integrated Circuit*) là bus truyền thông nối tiếp đồng bộ hai dây gồm đường dữ liệu `SDA` và đường xung nhịp `SCL`, cả hai đều có cấu trúc cực thu hở hoặc máng hở (*open-drain*) đòi hỏi điện trở kéo lên nguồn dương $V_{DD}$ `[12]`. Theo tài liệu đặc tả *I2C-bus specification and user manual* `UM10204` Rev. 7.0 (10/2021) của NXP Semiconductors, thuật ngữ truyền thống *master/slave* đã được đổi thành *controller/target* `[12]`. Trên ATmega8L-8P, ngoại vi tương thích I2C được gọi là **TWI** (*Two-Wire Interface*) bố trí trên hai chân `PC4` (`SDA`) và `PC5` (`SCL`) `[1]`.
+I2C (*Inter-Integrated Circuit*) là bus truyền thông nối tiếp đồng bộ hai dây gồm đường dữ liệu `SDA` và đường xung nhịp `SCL`. Cả hai đường đều có cấu trúc máng hở *open-drain* và cần điện trở kéo lên nguồn dương $V_{DD}$ `[12]`. Tài liệu *I2C-bus specification and user manual* `UM10204` Rev. 7.0 phát hành tháng 10/2021 của NXP Semiconductors đổi thuật ngữ *master/slave* thành *controller/target* `[12]`. Trên ATmega8L-8P, ngoại vi tương thích I2C có tên **TWI** (*Two-Wire Interface*) trên hai chân `PC4`/`SDA` và `PC5`/`SCL` `[1]`.
 
-Ở chế độ tiêu chuẩn (*Standard-mode*, tối đa 100 kHz), controller tạo xung nhịp trên `SCL` và quản lý trình tự `START`, byte địa chỉ 7-bit kèm bit đọc/ghi (`R/W`), các byte dữ liệu kèm bit xác nhận (`ACK`/`NACK`), và điều kiện `STOP` `[12]`. Trên ATmega8L, tần số xung nhịp $f_{\text{SCL}}$ ở chế độ điều khiển (*Controller/Master*) được xác định theo công thức (2.5) `[1]`:
+Ở chế độ *Standard-mode* tối đa 100 kHz, controller tạo xung nhịp trên `SCL` và quản lý trình tự `START`, byte địa chỉ 7-bit kèm bit `R/W`, các byte dữ liệu kèm bit `ACK`/`NACK`, và điều kiện `STOP` `[12]`. Trên ATmega8L, công thức (2.5) xác định tần số xung nhịp $f_{\text{SCL}}$ ở chế độ controller `[1]`:
 
 $$f_{\text{SCL}} = \frac{f_{\text{CPU}}}{16 + 2 \cdot \text{TWBR} \cdot 4^{\text{TWPS}}} \tag{2.5}$$
 
-trong đó $\text{TWBR}$ là giá trị thanh ghi tốc độ bit 8-bit ($0 \dots 255$), và $\text{TWPS}$ là giá trị 2 bit chọn bộ chia tần trong thanh ghi trạng thái `TWSR` ($\text{TWPS} \in \{0, 1, 2, 3\}$, tương ứng hệ số chia $1, 4, 16, 64$). Với $f_{\text{CPU}} = 8\,000\,000\text{ Hz}$, đặt `TWBR = 32` và `TWPS = 0` (`TWSR = 0`), tần số xung nhịp tính được là:
+Trong đó $\text{TWBR}$ là giá trị thanh ghi tốc độ bit 8-bit từ 0 đến 255. $\text{TWPS}$ là giá trị 2 bit chọn bộ chia tần trong thanh ghi trạng thái `TWSR`, nhận các giá trị 0, 1, 2, 3 tương ứng hệ số chia 1, 4, 16, 64. Với $f_{\text{CPU}} = 8\,000\,000\text{ Hz}$, `TWBR = 32` và `TWPS = 0` trong `TWSR`, tần số xung nhịp tính theo biểu thức sau:
 
 $$f_{\text{SCL}} = \frac{8\,000\,000}{16 + 2 \cdot 32 \cdot 4^0} = \frac{8\,000\,000}{80} = 100\,000\text{ Hz} = 100\text{ kHz}$$
 
 Giá trị này khớp đúng tốc độ tối đa *Standard-mode* của bộ mở rộng I/O PCF8574T `[3]`, `[4]` và quy định trong `UM10204` `[12]`.
 
-Do các ngõ ra trên bus có dạng hở máng, giá trị điện trở kéo lên $R_p$ gắn lên `SDA` và `SCL` phải nằm trong khoảng giới hạn dưới (đảm bảo ngõ ra thiết bị kéo được điện áp xuống mức thấp hợp lệ $V_{OL(\max)}$ mà không vượt quá dòng kéo $I_{OL}$) và giới hạn trên (đảm bảo thời gian sườn lên $t_r$ không vượt quy chuẩn do phải nạp điện dung ký sinh của bus $C_b$). Theo mục 7.1 của NXP `UM10204` Rev. 7.0 `[12]`, hai biên này được xác định bởi công thức (2.6):
+Do các ngõ ra trên bus có dạng hở máng, điện trở kéo lên $R_p$ gắn trên `SDA` và `SCL` phải nằm trong khoảng giới hạn. Giới hạn dưới bảo đảm ngõ ra thiết bị kéo được điện áp xuống mức thấp hợp lệ $V_{OL(\max)}$ mà không vượt quá dòng kéo $I_{OL}$. Giới hạn trên bảo đảm thời gian sườn lên $t_r$ không vượt quy chuẩn khi nạp điện dung ký sinh của bus $C_b$. Mục 7.1 của NXP `UM10204` Rev. 7.0 `[12]` xác định hai biên này theo công thức (2.6):
 
 $$R_{p(\min)} = \frac{V_{DD(\max)} - V_{OL(\max)}}{I_{OL}}, \qquad R_{p(\max)} = \frac{t_r}{0,8473 \cdot C_b} \tag{2.6}$$
 
-trong đó $V_{DD(\max)}$ là điện áp nguồn kéo lên lớn nhất (V), $V_{OL(\max)}$ là ngưỡng điện áp mức thấp tối đa (V), $I_{OL}$ là dòng kéo xuống định mức (A), $t_r$ là thời gian sườn lên tối đa của tín hiệu (s), và $C_b$ là tổng điện dung ký sinh của đường bus gồm đường mạch PCB và tụ ngõ vào các IC (F). Theo `UM10204` `[12]` cho *Standard-mode* (100 kHz), các thông số chuẩn là $V_{OL(\max)} = 0,4\text{ V}$, $I_{OL(\min)} = 3\text{ mA}$, $t_{r(\max)} = 1000\text{ ns}$ và $C_{b(\max)} = 400\text{ pF}$.
+Trong đó $V_{DD(\max)}$ là điện áp nguồn kéo lên lớn nhất (V). $V_{OL(\max)}$ là ngưỡng điện áp mức thấp tối đa (V). $I_{OL}$ là dòng kéo xuống định mức (A). $t_r$ là thời gian sườn lên tối đa của tín hiệu (s). $C_b$ là tổng điện dung ký sinh của đường bus, gồm đường mạch PCB và tụ ngõ vào các IC (F). Theo `UM10204` `[12]` cho *Standard-mode* 100 kHz, các thông số chuẩn là $V_{OL(\max)} = 0,4\text{ V}$, $I_{OL(\min)} = 3\text{ mA}$, $t_{r(\max)} = 1000\text{ ns}$ và $C_{b(\max)} = 400\text{ pF}$.
 
-Thay số tại nguồn logic $V_{DD} = 5\text{ V}$ thu được $R_{p(\min)} = (5 - 0,4) / 0,003 \approx 1,53\text{ k}\Omega$. Với tải điện dung kịch trần $C_b = 400\text{ pF}$, giới hạn trên là $R_{p(\max)} = 1000 \times 10^{-9} / (0,8473 \times 400 \times 10^{-12}) \approx 2,95\text{ k}\Omega$. Trong thực tế bo mạch ngắn chỉ nối một thiết bị PCF8574T nên điện dung bus thường nhỏ hơn nhiều (ví dụ $C_b \le 100\text{ pF}$ tương ứng $R_{p(\max)} \approx 11,8\text{ k}\Omega$, hoặc $C_b \le 250\text{ pF}$ tương ứng $R_{p(\max)} \approx 4,72\text{ k}\Omega$); do đó cặp điện trở kéo lên phổ biến $4,7\text{ k}\Omega$ đảm bảo an toàn sườn lên khi $C_b \le 250\text{ pF}$ đồng thời giảm dòng tiêu thụ tĩnh so với $1,5\text{–}2,2\text{ k}\Omega$ `[12]`.
+Thay số tại nguồn logic $V_{DD} = 5\text{ V}$ thu được $R_{p(\min)} = (5 - 0,4) / 0,003 \approx 1,53\text{ k}\Omega$. Với tải điện dung kịch trần $C_b = 400\text{ pF}$, giới hạn trên là $R_{p(\max)} = 1000 \times 10^{-9} / (0,8473 \times 400 \times 10^{-12}) \approx 2,95\text{ k}\Omega$. Trong thực tế bo mạch ngắn chỉ nối một thiết bị PCF8574T nên điện dung bus thường nhỏ hơn nhiều. Ví dụ, $C_b \le 100\text{ pF}$ tương ứng $R_{p(\max)} \approx 11,8\text{ k}\Omega$, còn $C_b \le 250\text{ pF}$ tương ứng $R_{p(\max)} \approx 4,72\text{ k}\Omega$. Do đó cặp điện trở kéo lên phổ biến $4,7\text{ k}\Omega$ đảm bảo an toàn sườn lên khi $C_b \le 250\text{ pF}$ và giảm dòng tiêu thụ tĩnh so với $1,5\text{–}2,2\text{ k}\Omega$ `[12]`.
 
-Ngoài ra, khi điều khiển TWI ở mức thanh ghi trực tiếp trên ATmega8L, việc chờ cờ hoàn thành `TWINT` vô điều kiện có thể khiến vi điều khiển bị treo vĩnh viễn nếu bus I2C gặp sự cố tuột dây, chập `SDA`/`SCL` hoặc mất nguồn LCD. Do đó firmware cần kèm biến đếm thoát vòng chờ (*timeout*) khi thao tác trên thanh ghi `TWCR`.
+Ngoài ra, khi điều khiển TWI ở mức thanh ghi trực tiếp trên ATmega8L, việc chờ cờ hoàn thành `TWINT` vô điều kiện có thể làm vi điều khiển bị treo vĩnh viễn. Sự cố có thể xảy ra khi bus I2C tuột dây, chập `SDA`/`SCL` hoặc mất nguồn LCD. Do đó firmware cần kèm biến đếm thoát vòng chờ *timeout* khi thao tác trên thanh ghi `TWCR`.
 
 ### 2.4.2 Giao tiếp nối tiếp không đồng bộ UART qua ngoại vi USART
 
-Ngoại vi **USART** (*Universal Synchronous and Asynchronous Receiver-Transmitter*) của ATmega8L-8P hỗ trợ truyền thông đồng bộ lẫn không đồng bộ trên hai chân `PD0` (`RXD`) và `PD1` (`TXD`) `[1]`. Đề tài khai thác chế độ không đồng bộ (**UART**) để thiết lập giao diện dòng lệnh giám sát và điều khiển (UART CLI) kết nối máy tính qua bộ chuyển USB-UART.
+Ngoại vi **USART** (*Universal Synchronous and Asynchronous Receiver-Transmitter*) của ATmega8L-8P hỗ trợ truyền thông đồng bộ lẫn không đồng bộ. Hai chân truyền nhận là `PD0`/`RXD` và `PD1`/`TXD` `[1]`. Đề tài khai thác chế độ không đồng bộ **UART** để thiết lập giao diện dòng lệnh giám sát và điều khiển *UART CLI*. Giao diện này kết nối máy tính qua bộ chuyển USB-UART.
 
-Trong chế độ không đồng bộ, hai bên phát và thu không dùng chung đường xung nhịp mà thống nhất trước tốc độ bit (*baud rate*) cùng định dạng khung truyền. Cấu hình **9600 bps, 8N1** gồm 1 bit khởi đầu (*start bit*, mức thấp), 8 bit dữ liệu truyền bit thấp trước (*LSB first*), không có bit chẵn lẻ (*No parity*) và 1 bit dừng (*stop bit*, mức cao) — tổng cộng 10 bit cho mỗi ký tự truyền đi, tương đương thông lượng tối đa 960 ký tự/giây `[1]`.
+Trong chế độ không đồng bộ, bên phát và bên thu không dùng chung đường xung nhịp. Hai bên thống nhất trước tốc độ bit *baud rate* cùng định dạng khung truyền. Cấu hình **9600 bps, 8N1** gồm 1 bit khởi đầu mức thấp, 8 bit dữ liệu truyền bit thấp trước *LSB first*, không có bit chẵn lẻ và 1 bit dừng mức cao. Mỗi ký tự truyền đi tổng cộng 10 bit, tương đương thông lượng tối đa 960 ký tự/giây `[1]`.
 
-Ở chế độ tốc độ thường (`U2X = 0`), mỗi bit dữ liệu được lấy mẫu 16 lần bởi bộ tạo xung baud. Theo datasheet ATmega8/ATmega8L `[1]`, mối liên hệ giữa tốc độ Baud và giá trị thanh ghi 12-bit `UBRR` (`UBRRH`:`UBRRL`) tuân theo công thức (2.7):
+Ở chế độ tốc độ thường (`U2X = 0`), bộ tạo xung baud lấy mẫu mỗi bit dữ liệu 16 lần. Theo datasheet ATmega8/ATmega8L `[1]`, tốc độ Baud liên hệ với giá trị thanh ghi 12-bit `UBRR` trong cặp `UBRRH`/`UBRRL` theo công thức (2.7):
 
 $$\text{BAUD} = \frac{f_{\text{CPU}}}{16 \cdot (\text{UBRR} + 1)} \quad \Longleftrightarrow \quad \text{UBRR} = \frac{f_{\text{CPU}}}{16 \cdot \text{BAUD}} - 1 \tag{2.7}$$
 
-trong đó $f_{\text{CPU}}$ là tần số xung nhịp hệ thống (Hz), $\text{BAUD}$ là tốc độ truyền mong muốn (bps), và $\text{UBRR}$ là số nguyên không âm nạp vào cặp thanh ghi `UBRRH`/`UBRRL`. Với $f_{\text{CPU}} = 8\,000\,000\text{ Hz}$ và $\text{BAUD} = 9600\text{ bps}$, giá trị tính toán lý thuyết là $\text{UBRR} = 8\,000\,000 / (16 \times 9600) - 1 \approx 51,08$. Làm tròn xuống số nguyên gần nhất thu được `UBRRH = 0`, `UBRRL = 51`.
+Trong đó $f_{\text{CPU}}$ là tần số xung nhịp hệ thống (Hz). $\text{BAUD}$ là tốc độ truyền mong muốn (bps). $\text{UBRR}$ là số nguyên không âm nạp vào cặp thanh ghi `UBRRH`/`UBRRL`. Với $f_{\text{CPU}} = 8\,000\,000\text{ Hz}$ và $\text{BAUD} = 9600\text{ bps}$, giá trị tính toán lý thuyết là $\text{UBRR} = 8\,000\,000 / (16 \times 9600) - 1 \approx 51,08$. Làm tròn xuống số nguyên gần nhất thu được `UBRRH = 0`, `UBRRL = 51`.
 
-Tốc độ Baud thực tế sinh ra trên đường truyền bằng $8\,000\,000 / (16 \times 52) \approx 9615,38\text{ bps}$, cho sai số tương đối là $(9615,38 - 9600) / 9600 \times 100\% \approx +0,16\%$. Sai số này rất nhỏ so với giới hạn chịu sai lệch xung nhịp của khung UART 8N1, nên đảm bảo truyền nhận ổn định giữa vi điều khiển và máy tính khi sử dụng dao động ổn định `[1]`.
+Tốc độ Baud thực tế trên đường truyền bằng $8\,000\,000 / (16 \times 52) \approx 9615,38\text{ bps}$. Sai số tương đối là $(9615,38 - 9600) / 9600 \times 100\% \approx +0,16\%$. Sai số này rất nhỏ so với giới hạn chịu sai lệch xung nhịp của khung UART 8N1. Vì vậy truyền nhận ổn định giữa vi điều khiển và máy tính khi dùng dao động ổn định `[1]`.
 
 ## 2.5 Tổng quan các linh kiện chính của hệ thống
 
-Hệ thống phần cứng được cấu thành từ bảy nhóm linh kiện tích cực và hiển thị cốt lõi gồm: vi điều khiển ATmega8L-8P, IC cầu H DRV8872DDA, IC mở rộng I/O qua I2C PCF8574T, màn hình LCD ký tự 16×2 (WC1602A / bộ điều khiển tương thích HD44780U), IC ổn áp tuyến tính LM7805, đi-ốt Schottky SS34 và transistor NPN SS8050. Bảng 2.4 tổng hợp các thông số kỹ thuật đã kiểm chứng theo datasheet nhà sản xuất cùng các điểm cần lưu ý hoặc xác minh trong thiết kế.
+Hệ thống phần cứng gồm bảy nhóm linh kiện tích cực và hiển thị cốt lõi. Nhóm này gồm vi điều khiển ATmega8L-8P, IC cầu H DRV8872DDA, IC mở rộng I/O PCF8574T qua I2C và màn hình LCD ký tự 16×2 WC1602A. Các linh kiện còn lại là IC ổn áp tuyến tính LM7805, đi-ốt Schottky SS34 và transistor NPN SS8050. Màn hình WC1602A dùng bộ điều khiển tương thích HD44780U. Bảng 2.4 tổng hợp thông số kỹ thuật đã kiểm chứng theo datasheet nhà sản xuất cùng các điểm cần lưu ý trong thiết kế.
 
 *Bảng 2.4: Tổng hợp thông số kỹ thuật và lưu ý thiết kế các linh kiện chính*
 
 | Linh kiện | Chức năng chính | Thông số kỹ thuật đã kiểm chứng | Kiểu đóng gói / Lưu ý thiết kế | Nguồn |
 | :--- | :--- | :--- | :--- | :--- |
 | **ATmega8L-8P** *(Microchip / Atmel)* | Vi điều khiển trung tâm | AVR RISC 8-bit; 8 KB Flash, 1 KB SRAM, 512 B EEPROM; $V_{CC} = 2,7\text{–}5,5\text{ V}$; $f_{\max} = 8\text{ MHz}$; 23 chân I/O; 6 kênh ADC 10-bit; Timer1 16-bit; USART, TWI, SPI, `INT0`/`INT1`. | PDIP-28; giới hạn xung nhịp tối đa 8 MHz đối với biến thể `L`. | `[1]` |
-| **DRV8872DDA** *(Texas Instruments)* | IC cầu H điều khiển động cơ DC | $V_M = 6,5\text{–}45\text{ V}$; dòng đỉnh 3,6 A (liên tục ~2 A RMS `[cần xác minh: bản PDF SLVSCZ0C]`); PWM đến 100 kHz; chân báo lỗi `nFAULT` hở máng active-LOW; tích hợp UVLO, OCP, TSD. | HTSOP-8 có PowerPAD; bắt buộc hàn đệm tản nhiệt xuống vùng đồng GND kèm via tản nhiệt. | `[2]` |
+| **DRV8872DDA** *(Texas Instruments)* | IC cầu H điều khiển động cơ DC | $V_M = 6,5\text{–}45\text{ V}$; dòng đỉnh 3,6 A, liên tục ~2 A RMS; PWM đến 100 kHz; chân báo lỗi `nFAULT` hở máng active-LOW; tích hợp UVLO, OCP, TSD. | HTSOP-8 có PowerPAD; bắt buộc hàn đệm tản nhiệt xuống vùng đồng GND kèm via tản nhiệt. | `[2]` |
 | **PCF8574T** *(NXP / TI)* | Mở rộng 8-bit I/O I2C cho LCD | I2C Standard-mode tối đa 100 kHz; $V_{DD} = 2,5\text{–}6,0\text{ V}$; dòng kéo xuống tối đa 25 mA/chân (80 mA toàn gói); địa chỉ 7-bit `0x20`–`0x27` (`0x20` khi `A2=A1=A0=0`). | SO16 / SOIC-16W (pitch 1,27 mm); lưu ý khác biệt tiền tố địa chỉ với bản `PCF8574A` (`0x38`–`0x3F`). | `[3]`, `[4]` |
 | **LM7805** *(TI / onsemi)* | Ổn áp tuyến tính nguồn logic +5 V | Ngõ ra +5 V ($4,8\text{–}5,2\text{ V}$ @ $25\,^\circ\text{C}$); $V_{IN(\max)} = 35\text{ V}$; sụt áp rơi $V_{\text{dropout}} \approx 2,0\text{ V}$ typ. (@ $I_O = 1\text{ A}$); dòng tối đa 1,5 A (TI) / 1,0 A tối thiểu (onsemi); tích hợp bảo vệ quá nhiệt và ngắn mạch. | TO-220; cần $V_{IN} \ge 7\text{ V}$; đặt tụ $C_{IN} \ge 0,33\,\mu\text{F}$ và $C_O \approx 0,1\,\mu\text{F}$; chọn biên an toàn dòng tải $\le 1,0\text{ A}$. | `[5]`, `[6]` |
 | **WC1602A / HD44780U** *(Hitachi / Winstar)* | Hiển thị thông số tại chỗ (16×2 ký tự) | $V_{DD} = 5,0\text{ V}$ typ. ($4,5\text{–}5,5\text{ V}$); $I_{DD} = 1,2\text{ mA}$ typ.; giao tiếp 4-bit (lệnh `0x28`, `0x0C`, `0x06`, `0x01`); địa chỉ DDRAM dòng 1 `0x80`, dòng 2 `0xC0`. | Module tham chiếu WH1602A (ST7066U tương thích HD44780U); `[cần xác minh: datasheet riêng WC1602A cho thông số dòng/áp đèn nền LED]`. | `[7]`, `[8]` |
 | **SS34** *(Diode Schottky)* | Bảo vệ ngược cực / dập điện áp rơi thấp | $V_{RRM} = 40\text{ V}$; $V_{RMS} = 28\text{ V}$; $I_{F(AV)} = 3,0\text{ A}$; $I_{FSM} = 80\text{–}100\text{ A}$ (8,3 ms); $V_F \le 0,50\text{ V}$ (@ $3,0\text{ A}, 25\,^\circ\text{C}$, Vishay/onsemi; bản thương mại SMA thường $0,50\text{–}0,55\text{ V}$). | **Lưu ý gói:** PCB dùng footprint `D_SMA` (DO-214AC) trong khi Vishay `88751` đóng gói SMC (DO-214AB); `[cần xác minh: hãng sản xuất thực tế lắp trên mạch]`. | `[9]`, `[10]` |
 | **SS8050** *(Transistor NPN)* | Khóa đóng cắt phía thấp (điều khiển đèn nền LCD) | $V_{CEO} = 25\text{ V}$; $V_{CBO} = 40\text{ V}$; $V_{EBO} = 5\text{ V}$; $I_C = 1,5\text{ A}$; $P_C = 300\text{ mW}$; $f_T = 100\text{ MHz}$ typ.; $V_{CE(\text{sat})} \le 0,5\text{ V}$ (@ $I_C = 500\text{ mA}, I_B = 50\text{ mA}$); $h_{FE}$ nhóm L/H/J từ 120–400. | SOT-23 (mã in thường gặp `Y1`, thứ tự chân 1-B, 2-E, 3-C); `[cần xác minh: nhà sản xuất và datasheet chính thức lắp trên mạch]`. | `[11]` |
 
-Tóm lại, bảy nhóm linh kiện trong Bảng 2.4 đáp ứng đủ chức năng điều khiển, giám sát, hiển thị và bảo vệ mà vẫn giữ gọn phần cứng trên mạch in hai lớp. Ba ràng buộc kỹ thuật cần đặc biệt lưu ý khi chuyển sang thiết kế mạch nguyên lý và PCB ở Chương 3 gồm:
+Tóm lại, bảy nhóm linh kiện trong Bảng 2.4 đáp ứng đủ chức năng điều khiển, giám sát, hiển thị và bảo vệ. Phần cứng vẫn gọn trên mạch in hai lớp. Dưới đây là ba ràng buộc kỹ thuật cần lưu ý khi chuyển sang thiết kế mạch nguyên lý và PCB ở Chương 3.
 
-**Thứ nhất, tổn hao nhiệt và biên an toàn dòng của IC ổn áp `LM7805`.** Do là bộ ổn áp tuyến tính, phần chênh lệch điện áp giữa ngõ vào và ngõ ra chuyển hóa hoàn toàn thành nhiệt năng theo công thức (2.8) `[5]`, `[6]`:
+**Thứ nhất, tổn hao nhiệt và biên an toàn dòng của IC ổn áp `LM7805`.** LM7805 là bộ ổn áp tuyến tính, nên phần chênh lệch điện áp giữa ngõ vào và ngõ ra chuyển hóa hoàn toàn thành nhiệt năng theo công thức (2.8) `[5]`, `[6]`:
 
 $$P_d = (V_{in} - V_{out}) \cdot I_{\text{load}} \approx (V_{in} - 5) \cdot I_{\text{load}} \tag{2.8}$$
 
-trong đó $P_d$ là công suất nhiệt tiêu tán trên `LM7805` (W), $V_{in}$ là điện áp nguồn cấp vào chân `IN` sau mạch chỉnh lưu/chống ngược cực (V), $V_{out} = 5\text{ V}$ là điện áp ngõ ra ổn áp (V), và $I_{\text{load}}$ là tổng dòng tiêu thụ trên nhánh logic 5 V (A). Vì tài liệu của TI công bố giới hạn dòng 1,5 A (khi đủ tản nhiệt) `[5]` còn onsemi chỉ đảm bảo mức tối thiểu 1,0 A `[6]`, thiết kế nên giữ biên an toàn dòng tải nhánh 5 V **không vượt quá 1,0 A** khi chưa cố định nhà sản xuất. Do thiếu giá trị nguồn đầu vào và tổng dòng tiêu thụ đo thực tế, báo cáo chưa thay số cụ thể để kết luận có cần cánh tản nhiệt rời hay không [cần số liệu: điện áp V_in (V) và dòng tải cực đại I_load (A) của nhánh 5 V].
+Trong đó $P_d$ là công suất nhiệt tiêu tán trên `LM7805` (W). $V_{in}$ là điện áp nguồn cấp vào chân `IN` sau mạch chỉnh lưu và chống ngược cực (V). $V_{out} = 5\text{ V}$ là điện áp ngõ ra ổn áp (V). $I_{\text{load}}$ là tổng dòng tiêu thụ trên nhánh logic 5 V (A). Tài liệu TI công bố giới hạn dòng 1,5 A khi đủ tản nhiệt `[5]`, còn onsemi chỉ đảm bảo mức tối thiểu 1,0 A `[6]`. Vì vậy, thiết kế nên giữ biên an toàn dòng tải nhánh 5 V không vượt quá 1,0 A khi chưa cố định nhà sản xuất. Báo cáo chưa thay số cụ thể do thiếu điện áp đầu vào và tổng dòng tải đo thực tế, nên chưa thể kết luận có cần cánh tản nhiệt rời hay không `[cần số liệu: giá trị V_in và I_load của nhánh 5 V]`.
 
 **Thứ hai, khác biệt kiểu đóng gói và sụt áp thuận của đi-ốt Schottky `SS34`.** Khi mắc nối tiếp bảo vệ ngược cực, công suất tổn hao dẫn thuận xác định theo công thức (2.9) `[9]`, `[10]`:
 
 $$P_D = V_F \cdot I_{\text{load}} \tag{2.9}$$
 
-trong đó $V_F$ là điện áp rơi thuận của đi-ốt (V) và $I_{\text{load}}$ là dòng điện trung bình chạy qua đi-ốt (A). Ưu thế $V_F \le 0,50\text{–}0,55\text{ V}$ của đi-ốt Schottky so với khoảng 0,7–1,0 V ở đi-ốt chỉnh lưu silic thông thường giúp giảm đáng kể nhiệt phát sinh `[9]`, `[10]`. Tuy nhiên, cần kiểm tra chặt chẽ trước khi đặt linh kiện vì mã `SS34` chính hãng Vishay (`88751`) sử dụng gói **SMC (DO-214AB)** `[9]`, lớn hơn dấu chân `Diode_SMD:D_SMA` (DO-214AC) đã bố trí trên file `hardware/hardware.kicad_pcb`; chỉ các biến thể `SS34`/`SX34` thương mại đóng gói **SMA** (tham chiếu Panjit `SX34` `[10]`) mới lắp vừa trực tiếp footprint hiện tại.
+Trong đó $V_F$ là điện áp rơi thuận của đi-ốt, đơn vị V. $I_{\text{load}}$ là dòng điện trung bình chạy qua đi-ốt, đơn vị A. Đi-ốt Schottky có $V_F \le 0,50\text{–}0,55\text{ V}$, nhỏ hơn nhiều so với khoảng 0,7–1,0 V ở đi-ốt chỉnh lưu silic thông thường. Ưu thế này giúp giảm đáng kể nhiệt phát sinh `[9]`, `[10]`. Tuy nhiên, cần kiểm tra chặt chẽ kiểu đóng gói trước khi đặt linh kiện. Mã `SS34` chính hãng Vishay `88751` dùng gói **SMC** DO-214AB `[9]`. Gói này lớn hơn dấu chân `Diode_SMD:D_SMA` DO-214AC đã bố trí trên file `hardware/hardware.kicad_pcb`. Chỉ các biến thể thương mại đóng gói **SMA** như Panjit `SX34` `[10]` mới lắp vừa trực tiếp footprint hiện tại.
 
-**Thứ ba, giao tiếp 4-bit và điều khiển đèn nền LCD 16×2 qua `PCF8574T` và `SS8050`.** Để tiết kiệm chân vi điều khiển, module LCD tương thích `HD44780U` được điều khiển ở chế độ 4-bit thông qua 8 ngõ `P0`–`P7` của `PCF8574T`. Theo quy trình khởi tạo chuẩn của `HD44780U` `[7]`, hệ thống phải chờ hơn 40 ms sau khi $V_{CC}$ tăng lên 2,7 V (hoặc hơn 15 ms nếu đạt 4,5 V), gửi liên tiếp nibble cao `0x3` ba lần (kèm độ trễ $>4,1\text{ ms}$ và $>100\,\mu\text{s}$), gửi `0x2` để vào chế độ 4-bit, sau đó cấu hình các lệnh `0x28` (4-bit, 2 dòng, ma trận $5 \times 8$), `0x0C` (bật hiển thị, tắt con trỏ), `0x06` (tự tăng con trỏ) và `0x01` (xóa màn hình). Riêng transistor NPN `SS8050` (SOT-23, $I_C = 1,5\text{ A}$, $P_C = 300\text{ mW}$) đóng vai trò khóa đóng cắt phía thấp (*low-side switch*) cho đèn nền LED; vì dòng đèn nền điển hình chỉ ở mức vài chục mA, tổn hao bão hòa $V_{CE(\text{sat})} \times I_C$ nhỏ hơn nhiều so với giới hạn 300 mW của gói SOT-23 `[11]`.
+**Thứ ba, giao tiếp 4-bit và điều khiển đèn nền LCD 16×2 qua `PCF8574T` và `SS8050`.** Để tiết kiệm chân vi điều khiển, hệ thống điều khiển module LCD tương thích `HD44780U` ở chế độ 4-bit qua 8 ngõ `P0`–`P7` của `PCF8574T`. Quy trình khởi tạo chuẩn của `HD44780U` `[7]` yêu cầu chờ hơn 40 ms sau khi $V_{CC}$ tăng lên 2,7 V, hoặc hơn 15 ms nếu đạt 4,5 V. Hệ thống gửi liên tiếp nibble cao `0x3` ba lần, kèm độ trễ $>4,1\text{ ms}$ và $>100\,\mu\text{s}$. Tiếp theo, hệ thống gửi `0x2` để vào chế độ 4-bit. Các lệnh `0x28`, `0x0C`, `0x06` và `0x01` lần lượt cấu hình 4-bit hai dòng ma trận $5 \times 8$, bật hiển thị tắt con trỏ, tự tăng con trỏ và xóa màn hình. Riêng transistor NPN `SS8050` đóng vai trò khóa đóng cắt phía thấp *low-side switch* cho đèn nền LED. Vì dòng đèn nền điển hình chỉ vài chục mA, tổn hao bão hòa $V_{CE(\text{sat})} \times I_C$ nhỏ hơn nhiều so với giới hạn 300 mW của gói SOT-23 `[11]`.
 
 ---
 
 # CHƯƠNG 3: THIẾT KẾ HỆ THỐNG PHẦN CỨNG VÀ PHẦN MỀM
 
-Chương này trình bày quá trình thiết kế hoàn chỉnh hệ thống điều khiển và giám sát tốc độ động cơ DC chổi than trên hai phương diện phần cứng và phần mềm, đáp ứng trực tiếp các mục tiêu từ `MT1` đến `MT5` đã xác lập ở Chương 1. Phần phần cứng bao gồm kiến trúc tổng thể, bảng phân bổ 28 chân vi điều khiển `ATmega8L-8P`, thiết kế mạch nguyên lý sáu khối chức năng kèm tính toán linh kiện, và thông số bo mạch in (PCB) 2 lớp trên KiCad. Phần phần mềm mô tả kiến trúc mô-đun theo hướng trình điều khiển mức thanh ghi, vòng lặp không chặn (non-blocking loop), máy trạng thái chế độ hoạt động, xử lý ngoại vi và giao thức giám sát hai kênh LCD I2C – UART CLI.
+Chương này trình bày thiết kế phần cứng và phần mềm của hệ thống điều khiển và giám sát tốc độ động cơ DC chổi than, nhằm đáp ứng các mục tiêu `MT1` đến `MT5` ở Chương 1. Phần cứng gồm kiến trúc tổng thể, các phương án đã so sánh, bảng phân bổ 28 chân vi điều khiển, sáu khối mạch nguyên lý và mạch in hai lớp trên KiCad. Phần mềm gồm tổ chức mô-đun, vòng lặp không chặn, máy trạng thái chế độ hoạt động, các trình điều khiển ngoại vi và hai kênh giám sát là LCD I2C và UART CLI. Các công thức nền tảng nằm ở Chương 2, nên Chương 3 chỉ dẫn lại số hiệu và dùng kết quả của chúng.
 
-## 3.1 Kiến trúc tổng thể và phân bổ chân vi điều khiển
+## 3.1 Kiến trúc tổng thể, lựa chọn phương án và phân bổ chân
 
-Hệ thống được tổ chức theo kiến trúc phân khối rõ ràng nhằm cô lập đường dòng công suất động cơ với mạch logic nhạy nhiễu, đồng thời cho phép kiểm tra và hiệu chỉnh độc lập từng phân hệ. Toàn bộ bo mạch gồm sáu khối chức năng chính: khối nguồn và bảo vệ ngược cực, khối vi điều khiển trung tâm `ATmega8L-8P` (kèm mạch tạo xung nhịp, đặt lại và nạp chương trình trong mạch ISP), khối công suất cầu H `DRV8872DDA` kèm mạch bảo vệ lỗi `~FAULT` và đầu nối bộ mã hóa vòng quay (Encoder), khối giao diện ngõ vào/chỉ thị tại chỗ (ba nút nhấn, LED trạng thái, chiết áp điều tốc), khối hiển thị LCD 16×2 qua bộ mở rộng I2C `PCF8574T`, và khối giao tiếp nối tiếp UART phục vụ giám sát bằng giao diện dòng lệnh (UART CLI).
+### 3.1.1 Kiến trúc tổng thể
 
-Trung tâm xử lý là vi điều khiển `ATmega8L-8P` (đóng gói PDIP-28, xung nhịp thạch anh ngoài 8 MHz), tiếp nhận ba nhóm tín hiệu đầu vào: lệnh vận hành từ ba nút nhấn tích cực cao (active-HIGH) hoặc qua UART, điện áp tương tự từ biến trở điều tốc đưa vào kênh `ADC0`, và chuỗi xung phản hồi tốc độ kèm tín hiệu chiều quay từ Encoder cùng cờ báo lỗi `~FAULT` mức tích cực thấp (active-LOW). Sau khi xử lý bằng thuật toán tăng/giảm tốc mượt (ramp) và kiểm tra điều kiện an toàn, vi điều khiển xuất hai kênh điều chế độ rộng xung (PWM) tần số 31,25 kHz (`OC1A` và `OC1B`) sang IC cầu H `DRV8872DDA` để điều khiển chiều quay và độ lớn điện áp trung bình cấp cho động cơ DC. Trạng thái vận hành thực tế gồm chế độ, chiều quay, chu kỳ nhiệm vụ PWM, tốc độ đo được (RPM) và cờ lỗi được cập nhật song song lên màn hình LCD 16×2 và cổng UART. Sơ đồ khối tổng thể hệ thống được trình bày ở Hình 3.1.
+Hệ thống chia thành sáu khối chức năng để tách dòng công suất động cơ khỏi mạch logic nhạy nhiễu và cho phép kiểm tra từng phân hệ độc lập:
+
+- **Nguồn:** đầu nối `J4`, diode bảo vệ ngược cực `D5` và ổn áp `LM7805`.
+- **Vi điều khiển:** `ATmega8L-8P` cùng thạch anh, mạch đặt lại và đầu nối nạp ISP.
+- **Công suất:** cầu H `DRV8872DDA`, mạch báo lỗi `~FAULT` và đầu nối Encoder.
+- **Giao diện tại chỗ:** ba nút nhấn, bốn LED và chiết áp điều tốc.
+- **Hiển thị:** LCD 16×2 qua bộ mở rộng I2C `PCF8574T`.
+- **Giao tiếp:** cổng UART phục vụ giao diện dòng lệnh (UART CLI).
+
+Vi điều khiển nhận ba nhóm tín hiệu vào. Nhóm thứ nhất là lệnh từ ba nút nhấn tích cực cao hoặc từ UART. Nhóm thứ hai là điện áp chiết áp đưa vào kênh `ADC0`. Nhóm thứ ba là xung và chiều quay từ Encoder, cùng cờ lỗi `~FAULT` tích cực thấp. Sau khi qua bộ tăng giảm tốc và kiểm tra an toàn, `Timer1` xuất hai kênh PWM 31,25 kHz trên `OC1A` và `OC1B` sang `DRV8872DDA`. Chế độ, chiều quay, chu kỳ nhiệm vụ, tốc độ và cờ lỗi được cập nhật song song lên LCD và UART. Hình 3.1 trình bày sơ đồ khối tổng thể, còn quan hệ giữa ngoại vi vi điều khiển và cầu H đã được minh họa ở Hình 2.1.
 
 ![Sơ đồ khối tổng thể hệ thống điều khiển và giám sát tốc độ động cơ DC](figures/fig_01_system_block.png)
 
 *Hình 3.1: Sơ đồ khối tổng thể hệ thống.*
 
-Từ Hình 3.1 có thể nhận thấy hệ thống vận hành theo cấu trúc điều khiển vòng hở có giám sát tốc độ: biến trở hoặc nút nhấn/UART quyết định chu kỳ nhiệm vụ PWM đặt, còn Encoder chỉ đóng vai trò phản hồi hiển thị tốc độ thực tế mà chưa nối vào vòng hồi tiếp điều chỉnh PWM tự động. Cách phân tách này giúp phần cứng gọn nhẹ, giảm rủi ro mất ổn định khi thử nghiệm tầng công suất lần đầu, đồng thời giữ sẵn đường tín hiệu `INT0`, `INT1` để nâng cấp lên điều khiển vòng kín PID ở các phiên bản sau.
+Từ Hình 3.1, hệ thống là bộ điều khiển vòng hở có giám sát tốc độ. Chiết áp, nút nhấn hoặc UART đặt chu kỳ nhiệm vụ PWM, còn Encoder chỉ phản hồi tốc độ để hiển thị và chưa nối vào vòng điều chỉnh. Cách tách này giữ phần cứng gọn và giảm rủi ro khi thử tầng công suất lần đầu. Hai đường `INT0` và `INT1` được để sẵn cho phiên bản điều khiển vòng kín PID sau này.
 
-Để khai thác đầy đủ ngoại vi phần cứng của `ATmega8L-8P` mà không phải dùng bộ ghép kênh ngoài, 28 chân của gói PDIP-28 được ánh xạ cố định theo mạng dây (netlist) thực tế trên sơ đồ nguyên lý KiCad. Tiêu chí phân bổ ưu tiên giữ nguyên các chân chức năng chuyên dụng của vi điều khiển (`OC1A`/`OC1B` cho PWM, `INT0`/`INT1` cho Encoder, `ADC0` cho biến trở, `PC4`/`PC5` cho TWI/I2C, `PD0`/`PD1` cho USART và `PB3`–`PB5` cho nạp ISP), đồng thời gom ba nút nhấn và chân `~FAULT` về cùng cổng `PORTD` để đơn giản hóa thao tác quét thanh ghi `PIND` bằng mặt nạ bit. Chi tiết phân bổ toàn bộ 28 chân của `U1` (`ATmega8L-8P`) được liệt kê trong Bảng 3.1.
+### 3.1.2 So sánh và lựa chọn phương án thiết kế
 
-*Bảng 3.1: Phân bổ toàn bộ 28 chân vi điều khiển `U1` (`ATmega8L-8P`, PDIP-28)*
+Mỗi lựa chọn thiết kế chính được đối chiếu với một phương án thay thế theo các yêu cầu định lượng ở Bảng 1.1, Mục 1.2. Bảng 3.1 tóm tắt kết quả so sánh.
+
+*Bảng 3.1: So sánh các phương án thiết kế chính theo yêu cầu kỹ thuật (Bảng 1.1)*
+
+| STT | Hạng mục | Phương án chọn | Phương án thay thế | Lý do chọn theo yêu cầu kỹ thuật |
+| :---: | :--- | :--- | :--- | :--- |
+| 1 | Tầng công suất | `DRV8872DDA`: cầu H tích hợp, $V_M$ 6,5–45 V, dòng đỉnh 3,6 A, chân `nFAULT` [2] | `L298N` hoặc cầu H MOSFET rời | Đảo chiều và bảo vệ `UVLO`, `OCP`, `TSD` có sẵn trong một IC. `L298N` không có chân báo lỗi và sụt áp bão hòa lớn hơn. MOSFET rời cần mạch lái cổng phía cao và chống dẫn xuyên, làm tăng số linh kiện trên PCB hai lớp |
+| 2 | Nguồn logic +5 V | `LM7805` (`U2`) đặt sau diode `D5` | Bộ giảm áp xung (buck DC-DC) | Mạch ít linh kiện và không sinh nhiễu chuyển mạch gần `ADC0` và Encoder. Đổi lại, tổn hao $P_d$ theo (2.8) tăng theo $V_{in}$ và $I_{load}$, nên cần số liệu nguồn thực tế (mục 2.5) |
+| 3 | Hiển thị | `PCF8574T` qua I2C, chiếm hai chân `PC4`, `PC5` | LCD 4-bit song song | Giao tiếp song song chiếm 6 chân GPIO trong khi chỉ còn 4 chân trống (Bảng 3.2). I2C 100 kHz đủ cho khung 2×16 ký tự, tốn khoảng 27 ms cho một lần vẽ lại đầy đủ (mục 3.4.4) |
+| 4 | Truy cập TWI | Điều khiển trực tiếp thanh ghi `TWBR`, `TWCR`, `TWDR` | Thư viện `<Wire.h>` | Mục tiêu `MT5` yêu cầu không dùng `<Wire.h>`. Truy cập thanh ghi tránh thêm mã thư viện và bộ đệm SRAM, đồng thời cho phép giới hạn vòng chờ `TWINT` |
+| 5 | Giải mã Encoder | 1×: ngắt `INT0` ở cạnh lên kênh A, đọc mức kênh B | 4× quadrature trên cả hai kênh | Cửa sổ đo 200 ms với `ENCODER_PPR` = 330 cho sai số lượng tử dưới 1 RPM (mục 3.4.2). Giải mã 4× tăng độ phân giải nhưng nhân tần số ngắt và chiếm thêm `INT1` (Bảng 2.3) |
+
+Ba hạng mục đầu quyết định kiến trúc phần cứng, hai hạng mục sau quyết định cách viết firmware. Phương án `LM7805` là lựa chọn còn thiếu dữ liệu định lượng nhất, nên ca kiểm thử `TC01` ở Chương 4 đo điện áp và độ gợn trên rail +5 V.
+
+### 3.1.3 Phân bổ chân vi điều khiển
+
+Phân bổ chân ưu tiên các chức năng chuyên dụng: `OC1A`/`OC1B` cho PWM, `INT0`/`INT1` cho Encoder, `ADC0` cho chiết áp, `PC4`/`PC5` cho TWI, `PD0`/`PD1` cho USART và `PB3`–`PB5` cho nạp ISP. Ba nút nhấn và chân `~FAULT` cùng nằm trên `PORTD`, nên một lần đọc `PIND` kèm mặt nạ bit là đủ. Bảng 3.2 liệt kê toàn bộ 28 chân theo mạng dây trên sơ đồ nguyên lý.
+
+*Bảng 3.2: Phân bổ toàn bộ 28 chân vi điều khiển `U1` (`ATmega8L-8P`, PDIP-28)*
 
 | Số chân | Tên chân MCU | Nhãn mạng PCB | Chức năng trong hệ thống | Ghi chú kéo lên / kéo xuống ngoài & kết nối |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | `PC6/~RESET` | `NRST` | Đặt lại cứng và điều khiển khi nạp ISP | Kéo lên `R4` (10 kΩ), nút `NRST_SW1`, tụ lọc `C9` (< 10 nF), nối `J5` |
+| 1 | `PC6/~RESET` | `NRST` | Đặt lại cứng và điều khiển khi nạp ISP | Kéo lên `R4` (10 kΩ), nút `NRST_SW`, tụ lọc `C9` (< 10 nF), nối chân 2 của `J5` |
 | 2 | `PD0/RXD` | `RX_MCU` | Nhận dữ liệu UART từ máy tính/USB-UART | Nối chân 3 của đầu nối `J3` (1×3) |
 | 3 | `PD1/TXD` | `TX_MCU` | Phát dữ liệu UART (log và phản hồi CLI) | Nối chân 2 của đầu nối `J3` (1×3) |
-| 4 | `PD2/INT0` | `INT0` | Ngõ vào Encoder kênh A (ngắt cạnh lên) | Kéo lên ngoài `R7` (4,7 kΩ), nối chân 4 của `J1` |
-| 5 | `PD3/INT1` | `INT1` | Ngõ vào Encoder kênh B (xác định chiều) | Kéo lên ngoài `R8` (4,7 kΩ), nối chân 5 của `J1`; firmware chỉ đọc mức GPIO |
-| 6 | `PD4/XCK/T0` | `~FAULT` | Tín hiệu báo lỗi từ `DRV8872DDA` (active-LOW) | Kéo lên ngoài `R6` (10 kΩ); không bật pull-up nội |
-| 7 | `VCC` | `+5V` | Nguồn cấp logic dương +5 V | Tụ khử nhiễu (decoupling) 100 nF đặt sát chân IC |
+| 4 | `PD2/INT0` | `INT0` | Ngõ vào Encoder kênh A (ngắt cạnh lên) | Kéo lên ngoài `R8` (4,7 kΩ), nối chân 4 của `J1` |
+| 5 | `PD3/INT1` | `INT1` | Ngõ vào Encoder kênh B (xác định chiều) | Kéo lên ngoài `R7` (4,7 kΩ), nối chân 5 của `J1`; firmware chỉ đọc mức GPIO |
+| 6 | `PD4/XCK/T0` | `~FAULT` | Tín hiệu báo lỗi từ `nFAULT` của `DRV8872DDA` (active-LOW) | Kéo lên ngoài `R6` (10 kΩ); không bật pull-up nội |
+| 7 | `VCC` | `+5V` | Nguồn cấp logic dương +5 V | Tụ khử nhiễu 100 nF đặt sát chân IC |
 | 8 | `GND` | `GND` | Điểm tham chiếu đất chung | Nối mặt phẳng đất trên PCB |
 | 9 | `PB6/XTAL1/TOSC1` | `XTAL1` | Ngõ vào dao động thạch anh 8 MHz | Nối thạch anh `Y1` và tụ tải `C1` (22 pF) xuống `GND` |
 | 10 | `PB7/XTAL2/TOSC2` | `XTAL2` | Ngõ ra dao động thạch anh 8 MHz | Nối thạch anh `Y1` và tụ tải `C2` (22 pF) xuống `GND` |
-| 11 | `PD5/T1` | `Run_Backward1` | Nút nhấn quay lùi (`BTN_BACK_PIN`, active-HIGH) | Kéo xuống ngoài qua mảng điện trở `RN1` (1 kΩ); `INPUT` không pull-up nội |
-| 12 | `PD6/AIN0` | `Stop1` | Nút nhấn dừng / giữ đổi chế độ (`BTN_STOP_PIN`) | Kéo xuống ngoài qua mảng điện trở `RN1` (1 kΩ); `INPUT` không pull-up nội |
-| 13 | `PD7/AIN1` | `Run_Forward1` | Nút nhấn quay tới (`BTN_FWD_PIN`, active-HIGH) | Kéo xuống ngoài qua mảng điện trở `RN1` (1 kΩ); `INPUT` không pull-up nội |
+| 11 | `PD5/T1` | `Run_Backward` | Nút nhấn quay ngược (`BTN_BACK_PIN`, active-HIGH); LED `D2` | Kéo xuống ngoài qua mảng `RN1` (1 kΩ); `INPUT` không pull-up nội |
+| 12 | `PD6/AIN0` | `Stop` | Nút nhấn dừng / giữ để đổi chế độ (`BTN_STOP_PIN`); LED `D3` | Kéo xuống ngoài qua mảng `RN1` (1 kΩ); `INPUT` không pull-up nội |
+| 13 | `PD7/AIN1` | `Run_Forward` | Nút nhấn quay thuận (`BTN_FWD_PIN`, active-HIGH); LED `D4` | Kéo xuống ngoài qua mảng `RN1` (1 kΩ); `INPUT` không pull-up nội |
 | 14 | `PB0/ICP1` | — | Không sử dụng (`NC`) | Để hở trên mạch in |
-| 15 | `PB1/OC1A` | `TIM1_A` | Ngõ ra PWM điều khiển chân `IN1` của `U4` | Tạo PWM kênh thuận bởi `Timer1` (31,25 kHz) |
-| 16 | `PB2/SS/OC1B` | `TIM1_B` | Ngõ ra PWM điều khiển chân `IN2` của `U4` | Tạo PWM kênh nghịch bởi `Timer1` (31,25 kHz) |
-| 17 | `PB3/MOSI/OC2` | `MOSI` | Đường dữ liệu vào nối tiếp khi nạp ISP | Nối đầu nối nạp `J5` |
-| 18 | `PB4/MISO` | `MISO` | Đường dữ liệu ra nối tiếp khi nạp ISP | Nối đầu nối nạp `J5` |
-| 19 | `PB5/SCK` | `SCK` | Đường xung nhịp đồng bộ khi nạp ISP | Nối đầu nối nạp `J5` |
+| 15 | `PB1/OC1A` | `TIM1_A` | Ngõ ra PWM điều khiển chân `IN1` (chân 3) của `U4` | PWM kênh thuận do `Timer1` tạo ở 31,25 kHz |
+| 16 | `PB2/SS/OC1B` | `TIM1_B` | Ngõ ra PWM điều khiển chân `IN2` (chân 2) của `U4` | PWM kênh ngược do `Timer1` tạo ở 31,25 kHz |
+| 17 | `PB3/MOSI/OC2` | `MOSI` | Đường dữ liệu vào nối tiếp khi nạp ISP | Nối chân 3 của `J5` |
+| 18 | `PB4/MISO` | `MISO` | Đường dữ liệu ra nối tiếp khi nạp ISP | Nối chân 6 của `J5` |
+| 19 | `PB5/SCK` | `SCK` | Đường xung nhịp đồng bộ khi nạp ISP | Nối chân 4 của `J5` |
 | 20 | `AVCC` | `+5V` | Nguồn cấp cho khối tương tự và ADC | Nối trực tiếp `+5V` kèm tụ khử nhiễu 100 nF |
-| 21 | `AREF` | `Net-(U1-AREF)` | Chân điện áp tham chiếu ngoài của ADC | `[cần xác minh: linh kiện nối trên net Net-(U1-AREF)]`; firmware chọn tham chiếu nội `AVCC` |
+| 21 | `AREF` | `Net-(U1-AREF)` | Chân điện áp tham chiếu ngoài của ADC | Tụ `C8` (100 nF) xuống `GND`; firmware chọn tham chiếu `AVCC` |
 | 22 | `GND` | `GND` | Đất khối tương tự | Nối `GND` chung trên PCB |
-| 23 | `PC0/ADC0` | `ADC0` | Đọc điện áp tương tự từ biến trở `RV1` (10 kΩ) | Tụ lọc nhiễu RC `C6` (100 nF) xuống `GND` |
+| 23 | `PC0/ADC0` | `ADC0` | Đọc điện áp tương tự từ biến trở `RV1` (10 kΩ) | Tụ lọc RC `C6` (100 nF) xuống `GND` |
 | 24 | `PC1/ADC1` | — | Không sử dụng (`NC`) | Để hở trên mạch in |
 | 25 | `PC2/ADC2` | — | Không sử dụng (`NC`) | Để hở trên mạch in |
 | 26 | `PC3/ADC3` | — | Không sử dụng (`NC`) | Để hở trên mạch in |
-| 27 | `PC4/ADC4/SDA` | `SDA` | Đường dữ liệu bus TWI/I2C tới `U3` (`PCF8574T`) | Kéo lên `+5V` qua `R3` hoặc `R5` (4,7 kΩ) |
-| 28 | `PC5/ADC5/SCL` | `SCL` | Đường xung nhịp bus TWI/I2C tới `U3` (`PCF8574T`) | Kéo lên `+5V` qua `R5` hoặc `R3` (4,7 kΩ) |
+| 27 | `PC4/ADC4/SDA` | `SDA` | Đường dữ liệu bus TWI/I2C tới `U3` (`PCF8574T`) | Kéo lên `+5V` qua `R5` (4,7 kΩ) |
+| 28 | `PC5/ADC5/SCL` | `SCL` | Đường xung nhịp bus TWI/I2C tới `U3` (`PCF8574T`) | Kéo lên `+5V` qua `R3` (4,7 kΩ) |
 
-Trong Bảng 3.1 có bốn chân hoàn toàn bỏ trống (`PB0`, `PC1`, `PC2`, `PC3`), tạo dư địa thuận lợi nếu cần bổ sung cảm biến dòng tương tự, cảm biến nhiệt độ hoặc ngõ vào giới hạn hành trình ở giai đoạn mở rộng. Đáng chú ý, việc cấu hình `PD2`, `PD3`, `PD4`, `PD5`, `PD6`, `PD7` đều không bật điện trở kéo lên nội của `ATmega8L-8P` đảm bảo trạng thái logic xác định hoàn toàn do mạng điện trở ngoài quyết định, tránh xung đột mức áp khi các nút nhấn hoặc ngõ ra hở máng (open-drain) giao tiếp với mạch logic 5 V.
+Bảng 3.2 có bốn chân bỏ trống là `PB0`, `PC1`, `PC2` và `PC3`. Số chân này đủ chỗ cho cảm biến dòng, cảm biến nhiệt độ hoặc công tắc hành trình khi mở rộng. Firmware không bật điện trở kéo lên nội của `PD2` đến `PD7`, nên mức logic do mạng điện trở ngoài quyết định hoàn toàn. Cách này tránh xung đột mức áp khi nút nhấn hoặc ngõ ra hở máng nối với mạch logic 5 V.
 
 ## 3.2 Thiết kế mạch nguyên lý từng khối
 
-Sơ đồ nguyên lý tổng thể của hệ thống được xây dựng trên phần mềm KiCad (`hardware/hardware.kicad_sch`). Khung chèn hình xuất từ tệp thiết kế gốc được đặt tại Hình 3.2; tổng hợp linh kiện chính của sáu khối chức năng được tóm tắt tại Bảng 3.2, còn chi tiết từng khối bám sát kết nối mạng đã kiểm chứng trong dự án.
+Sơ đồ nguyên lý được vẽ trên KiCad tại `hardware/hardware.kicad_sch` và chia thành sáu khối ở các mục 3.2.1 đến 3.2.6. Hình 3.2 là toàn trang sơ đồ, Bảng 3.3 tóm tắt linh kiện từng khối và mục 3.2.7 kiểm tra các giá trị chủ chốt.
 
-> **[VỊ TRÍ CHÈN ẢNH — Hình 3.2]**
->
-> **Nội dung cần chèn:** Ảnh xuất toàn trang sơ đồ nguyên lý mạch tổng thể từ KiCad (`hardware/hardware.kicad_sch`), độ phân giải tối thiểu 300 DPI, nền trắng, rõ ký hiệu linh kiện và tên nhãn mạng (`NRST`, `TIM1_A`, `TIM1_B`, `~FAULT`, `INT0`, `INT1`, `SDA`, `SCL`, `ADC0`, `RX_MCU`, `TX_MCU`).
+[Hình 3.2: Xuất toàn trang sơ đồ nguyên lý từ hardware/hardware.kicad_sch]
 
 *Hình 3.2: Sơ đồ nguyên lý mạch tổng thể thiết kế trên KiCad.*
 
 ### 3.2.1 Khối nguồn và bảo vệ ngược cực
 
-Khối nguồn tiếp nhận điện áp một chiều từ đầu nối `J4`, đi qua diode Schottky `D5` (`SS34`, định mức 40 V, 3,0 A) nhằm bảo vệ mạch khỏi nguy cơ đấu ngược cực nguồn [9], [10]. So với diode chỉnh lưu silic thông thường ($V_F$ khoảng 0,7–1,0 V), diode Schottky có điện áp rơi thuận nhỏ hơn ($V_F \le 0,50\text{–}0,55\text{ V}$ tại $I_F = 3,0\text{ A}$, $T_J = 25\,^\circ\text{C}$), giúp giảm tổn hao công suất và hạn chế sụt áp trước tầng ổn áp [9], [10]. Lưu ý về mặt cơ khí linh kiện, dấu chân (footprint) trên tệp `hardware/hardware.kicad_pcb` là `Diode_SMD:D_SMA` (DO-214AC), khớp với các dòng thương mại như `SS34`/`SX34` đóng gói SMA [10], trong khi tài liệu gốc Vishay (`88751`) dùng gói SMC (DO-214AB) [9]; do đó cần kiểm tra đúng mã hãng trước khi hàn lắp hàng loạt `[cần xác minh: hãng sản xuất thực tế của diode SS34 lắp trên mạch để khớp footprint D_SMA]`.
+Điện áp một chiều vào qua đầu nối `J4` và diode Schottky `D5` (`SS34`, 40 V, 3,0 A) để chống đấu ngược cực [9], [10]. Diode Schottky có điện áp rơi thuận $V_F \le 0,50\text{–}0,55\text{ V}$ tại $I_F = 3,0\text{ A}$ và $T_J = 25\,^\circ\text{C}$, thấp hơn mức 0,7–1,0 V của diode silic thông thường [9], [10]. Nhờ vậy tổn hao và sụt áp trước tầng ổn áp đều giảm.
 
-Nhánh nguồn động cơ được lọc bằng tụ hóa dung lượng lớn `C12` (100 µF, kiểu `CP_Elec_6.3x5.9`) để hấp thụ xung dòng đóng cắt tức thời của cầu H và hạn chế sụt áp trên đường `VCC`. Nhánh nguồn logic +5 V sử dụng IC ổn áp tuyến tính cố định `U2` (`LM7805`, kiểu vỏ TO-220) [5], [6]. Trên sơ đồ nguyên lý `hardware/hardware.kicad_sch`, cặp tụ `C5` và `C7` (10 µF, gói `C_0603`) đều được đánh dấu **DNP** (`dnp yes`, `in_bom no`, `on_board no`) nên **không lắp thực tế trên PCB**. Do đó, nhánh ổn áp hiện chỉ dựa vào tụ hóa lọc nguồn tổng `C12` (100 µF) và năm tụ gốm khử nhiễu cao tần 100 nF (`C3`, `C4`, `C8`, `C10`, `C11`) đặt phân tán sát chân cấp nguồn của các IC (`U1`, `U3`, `U4`, và nhánh `+5V`/`AVCC`). Datasheet `LM7805` khuyến nghị tụ $C_{\text{IN}} \ge 0,33\text{ µF}$ và $C_O \approx 0,1\text{ µF}$ đặt sát chân IC để đảm bảo ổn định vòng phản hồi [5], [6]; vì vậy cần kiểm tra kỹ độ gợn áp và tính ổn định ngõ ra +5 V trong kịch bản thử nghiệm cấp nguồn `TC01` (Chương 4). Trạng thái có nguồn +5 V được chỉ thị trực quan bằng đèn LED `D1` mắc nối tiếp điện trở hạn dòng 1 kΩ nằm trong mảng điện trở `RN1`.
+Footprint của `D5` trên `hardware/hardware.kicad_pcb` là `Diode_SMD:D_SMA`, tương ứng gói DO-214AC của các mã `SS34` và `SX34` [10]. Tài liệu Vishay `88751` lại dùng gói SMC, tức DO-214AB [9]. Hãng sản xuất thực tế của `D5` chưa được xác định, nên cần đối chiếu mã hãng với footprint trước khi hàn lắp, như đã nêu ở mục 2.5.
+
+Tụ hóa `C12` (100 µF) trên rail `VCC` hấp thụ xung dòng đóng cắt của cầu H và hạn chế sụt áp. `U2` (`LM7805`, vỏ TO-220) nhận điện áp từ rail này và cấp +5 V cho khối logic [5], [6]. Hai tụ `C5` và `C7` (10 µF, `C_0603`) mang cờ DNP trên sơ đồ nên không được lắp trên PCB. Rail +5 V được lọc bằng ba tụ gốm 100 nF là `C3`, `C4` và `C10`, còn rail `VCC` có thêm tụ `C11` 100 nF.
+
+Datasheet khuyến nghị tụ ngõ vào $C_{\text{IN}} \ge 0,33\text{ µF}$ và tụ ngõ ra $C_O \approx 0,1\text{ µF}$ đặt sát chân IC [5], [6]. Về giá trị, `C12` thỏa điều kiện ngõ vào và ba tụ 100 nF thỏa điều kiện ngõ ra. Độ gợn và độ ổn định của rail +5 V được kiểm tra trong ca `TC01` ở Chương 4. LED `D1` báo có nguồn +5 V, mắc nối tiếp một nhánh 1 kΩ của mảng `RN1`, nên dòng LED khoảng 3 mA với $V_F$ cỡ 2 V.
 
 ### 3.2.2 Khối vi điều khiển trung tâm và mạch nạp ISP
 
-Khối vi điều khiển gồm `U1` (`ATmega8L-8P`, gói PDIP-28) hoạt động ở điện áp +5 V với dao động thạch anh ngoài `Y1` (8 MHz) nối vào hai chân `PB6/XTAL1` và `PB7/XTAL2`. Hai tụ tải `C1` và `C2` (22 pF) nối từ mỗi chân thạch anh xuống `GND` để tạo điều kiện cộng hưởng ổn định cho mạch dao động Pierce bên trong chip [1]. Việc chọn thạch anh ngoài 8 MHz thay vì bộ dao động RC nội giúp sai số tần số chỉ ở mức vài chục ppm, đảm bảo độ chính xác của tốc độ baud UART (9600 bps), tần số PWM (31,25 kHz), tần số TWI (100 kHz) và cửa sổ đo tốc độ Encoder (200 ms).
+`U1`, tức `ATmega8L-8P` gói PDIP-28, hoạt động ở +5 V với thạch anh ngoài `Y1` 8 MHz nối vào `PB6/XTAL1` và `PB7/XTAL2`. Hai tụ tải `C1` và `C2` (22 pF) nối từ mỗi chân thạch anh xuống `GND` để mạch dao động Pierce bên trong chip hoạt động ổn định [1]. Thạch anh ngoài ổn định hơn bộ dao động RC nội. Nhờ đó tốc độ baud UART, tần số PWM, tần số TWI và cửa sổ đo Encoder cùng bám theo một nguồn xung nhịp 8 MHz.
 
-Mạch đặt lại (Reset) dùng nút nhấn `NRST_SW1` nối chân `NRST` xuống `GND`, kết hợp điện trở kéo lên `R4` (10 kΩ) lên `+5V` và tụ `C9` (< 10 nF) lọc nhiễu thoáng qua `[cần xác minh: giá trị điện dung cụ thể của C9 trên schematic]`. Việc giữ điện dung `C9` dưới 10 nF rất quan trọng vì nếu tụ đặt lại quá lớn, mạch nạp lập trình trong mạch (ISP) khó kéo nhanh chân `~RESET` xuống mức thấp khi đồng bộ giao thức SPI. Quá trình nạp firmware thực hiện qua đầu nối ISP `J5` (kết nối `MOSI`, `MISO`, `SCK`, `NRST`, `+5V`, `GND`) kết hợp jumper `JP2` phục vụ tùy chọn cách ly hoặc cấp nguồn khi nạp `[cần xác minh: cấu hình kết nối cụ thể của jumper JP2 và thứ tự chân trên J5]`.
+Mạch đặt lại gồm nút `NRST_SW` kéo chân `NRST` xuống `GND`, điện trở kéo lên `R4` (10 kΩ) và tụ lọc `C9` ghi giá trị dưới 10 nF trên sơ đồ. Tụ đặt lại lớn làm mạch nạp ISP khó kéo nhanh `~RESET` xuống mức thấp, nên `C9` được giữ dưới 10 nF.
+
+Đầu nối nạp `J5` (`Debug_ISP`, 2×3) dùng thứ tự chân tùy chỉnh: chân 1 `GND`, chân 2 `NRST`, chân 3 `MOSI`, chân 4 `SCK`, chân 5 `Net-(J5-Pin_5)` và chân 6 `MISO`. Thứ tự này khác chuẩn AVR ISP 6 chân, nên cần đối chiếu kỹ dây nạp trước khi cắm. Chân 5 nối tới `+5V` qua cầu hàn `JP2`, mở mặc định để cách ly `+5V` khỏi `J5`. Chỉ hàn chập `JP2` khi cần cấp nguồn từ bộ nạp, và phải tháo nguồn ở `J4` để tránh xung đột nguồn.
 
 ### 3.2.3 Khối công suất cầu H `DRV8872DDA` và mạch giao tiếp Encoder
 
-Tầng công suất động cơ dựa trên IC cầu H đơn `U4` (`DRV8872DDA`, gói `HTSOP-8-1EP` có pad tản nhiệt đáy PowerPAD) [2]. IC hỗ trợ dải điện áp cấp động cơ $V_M$ từ 6,5 V đến 45 V, dòng đỉnh 3,6 A và tần số PWM lên tới 100 kHz, phù hợp với tần số điều khiển 31,25 kHz của firmware [2]. Hai chân điều khiển `IN1` và `IN2` của `U4` được nối lần lượt với `PB1/OC1A` (`TIM1_A`) và `PB2/OC1B` (`TIM1_B`); do bên trong `DRV8872DDA` đã tích hợp sẵn điện trở kéo xuống cho `IN1` và `IN2` [2], cầu H luôn giữ ở trạng thái thả trôi an toàn (coast) khi vi điều khiển đang reset hoặc các chân ở trạng thái trở kháng cao (Hi-Z).
+`U4` (`DRV8872DDA`, gói `HTSOP-8-1EP` có PowerPAD) là IC cầu H đơn, nhận $V_M$ từ 6,5 V đến 45 V, dòng đỉnh 3,6 A và tần số PWM đến 100 kHz [2]. Tần số 31,25 kHz của firmware nằm trong dải này. Các chân của `U4` được nối như sau:
 
-Chân báo lỗi `~FAULT` (hay `nFAULT`) của `U4` có cấu trúc ngõ ra cực máng hở (open-drain), chỉ kéo xuống mức thấp khi xuất hiện sự cố khóa bảo vệ sụt áp (`UVLO`), quá dòng (`OCP`) hoặc quá nhiệt (`TSD`) [2]. Vì vậy mạch bắt buộc bố trí điện trở kéo lên ngoài `R6` (10 kΩ) nối giữa đường `~FAULT` và `+5V` trước khi đưa vào chân `PD4` của `ATmega8L-8P`. Toàn bộ kết nối ra động cơ và bộ mã hóa vòng quay được gom về một đầu nối chung `J1` (6 chân): chân 1 (`M1`), chân 2 (`M2`) nối từ hai ngõ ra công suất `OUT1`/`OUT2` của `U4`; chân 3 (`GND`) và chân 6 (`+5V`) cấp nguồn cho cảm biến Encoder; chân 4 (`INT0`) và chân 5 (`INT1`) nhận xung pha A và pha B. Hai điện trở kéo lên ngoài `R7` và `R8` (4,7 kΩ) được đặt trên đường `INT0` và `INT1` nhằm tương thích với cả Encoder ngõ ra cực thu hở (open-collector) lẫn push-pull.
+- **Chân 1, 7 và 9:** nối `GND`, trong đó chân 9 là PowerPAD.
+- **Chân 2 (`IN2`):** nối `TIM1_B`, tức `PB2/OC1B`.
+- **Chân 3 (`IN1`):** nối `TIM1_A`, tức `PB1/OC1A`.
+- **Chân 4 (`nFAULT`):** nối `PD4`, kéo lên `+5V` qua `R6` 10 kΩ.
+- **Chân 5 (`VM`):** nối `VCC`.
+- **Chân 6 và chân 8:** `OUT1` nối `M1` và `OUT2` nối `M2` ra động cơ.
+
+Hai chân `IN1` và `IN2` có điện trở kéo xuống nội [2], nên cầu H ở trạng thái thả trôi khi vi điều khiển đang reset hoặc các chân ở trạng thái trở kháng cao. Chân `nFAULT` là ngõ ra hở máng, chỉ kéo xuống mức thấp khi có `UVLO`, `OCP` hoặc `TSD` [2]. Vì vậy `R6` bắt buộc phải có để tạo mức cao khi không lỗi.
+
+Đầu nối `J1` (6 chân) gom đường ra động cơ và Encoder: chân 1 `M1`, chân 2 `M2`, chân 3 `GND`, chân 4 `INT0`, chân 5 `INT1` và chân 6 `+5V`. Điện trở `R8` và `R7` (4,7 kΩ) kéo lên `INT0`/`PD2` và `INT1`/`PD3`, tương thích cả Encoder cực thu hở lẫn push-pull.
 
 ### 3.2.4 Khối nút nhấn, LED chỉ thị và biến trở điều tốc
 
-Giao diện điều khiển tại chỗ gồm ba nút nhấn `Run_Forward1`, `Stop1` và `Run_Backward1` được mắc theo kiểu tích cực cao (active-HIGH): khi nhấn sẽ đóng điện áp +5 V vào lần lượt các chân `PD7`, `PD6` và `PD5`. Ở trạng thái nhả nút, ba đường tín hiệu được giữ chắc ở mức logic 0 thông qua mảng điện trở kéo xuống `RN1` (1 kΩ). Giá trị 1 kΩ tương ứng dòng tải khoảng 5 mA mỗi nút khi nhấn giữ ở +5 V, giúp tăng khả năng chống nhiễu cảm ứng từ đường động cơ `M1`/`M2` tốt hơn so với điện trở kéo xuống quá lớn. Tuy nhiên, cần kiểm tra cụ thể sơ đồ nối chân của mảng `RN1` vì thành phần này cũng kiêm nhiệm điện trở hạn dòng cho LED nguồn `D1` `[cần xác minh: kiểu đóng gói, sơ đồ chân nội bộ và công suất chịu tải của mảng điện trở RN1 và RN2]`.
+Ba nút `Run_Forward`, `Stop` và `Run_Backward` mắc tích cực cao: khi nhấn, +5 V đóng vào `PD7`, `PD6` và `PD5`. Mảng `RN1` (4×1 kΩ) giữ ba chân này ở mức thấp khi nhả nút và dành nhánh còn lại làm điện trở hạn dòng cho `D1`. Với 1 kΩ, mỗi nút kéo khoảng 5 mA khi nhấn, và điện trở kéo xuống nhỏ giúp chống nhiễu cảm ứng từ dây động cơ.
 
-Ba LED trạng thái `D4`, `D3`, `D2` được nối qua mảng điện trở hạn dòng `RN2` (4,7 kΩ) nhằm chỉ thị trực quan các kênh thao tác/trạng thái trên bo mạch `[cần xác minh: ánh xạ chính xác từng LED D2, D3, D4 với từng nút nhấn hoặc tín hiệu logic trên sơ đồ nguyên lý]`. Với nguồn 5 V và điện áp thuận LED thông thường khoảng 1,8–2,2 V, điện trở 4,7 kΩ giới hạn dòng qua mỗi LED ở mức xấp xỉ 0,6–0,7 mA, đủ nhận biết trong môi trường trong nhà và tiết kiệm dòng tiêu thụ cho IC ổn áp `LM7805`. Đối với điều tốc tương tự, chiết áp `RV1` (10 kΩ) hoạt động như cầu phân áp giữa `+5V` và `GND`, đưa điện áp đầu ra vào `PC0/ADC0`; tụ gốm `C6` (100 nF) mắc song song từ ngõ vào `ADC0` xuống `GND` để tạo bộ lọc thông thấp thụ động RC cắt nhiễu cao tần trước khi lấy mẫu ADC (tần số cắt lớn nhất tại vị trí giữa chiết áp có $R_{\text{th}} = 2,5\text{ k}\Omega$ là $f_c = \frac{1}{2\pi \cdot 2500 \cdot 10^{-7}} \approx 637\text{ Hz}$).
+Ba LED `D2`, `D3` và `D4` nối từ `PD5`, `PD6` và `PD7` qua mảng `RN2` (4×4,7 kΩ) xuống `GND`, để báo nút `Run_Backward`, `Stop` và `Run_Forward` đang được nhấn. Nhánh thứ tư của `RN2`, ở chân 4–5, bỏ trống. Với $V_F$ khoảng 1,8–2,2 V, mỗi LED nhận khoảng 0,6–0,7 mA, đủ quan sát trong nhà và ít tải cho `LM7805`.
+
+Chiết áp `RV1` (10 kΩ) làm cầu phân áp giữa `+5V` và `GND` rồi đưa vào `PC0/ADC0`. Tụ `C6` (100 nF) từ `ADC0` xuống `GND` tạo bộ lọc RC thông thấp thụ động. Ở vị trí giữa chiết áp, điện trở nguồn tương đương là 2,5 kΩ, nên tần số cắt lớn nhất khoảng 637 Hz.
 
 ### 3.2.5 Khối hiển thị LCD 16×2 giao tiếp I2C
 
-Để chỉ tốn hai chân vi điều khiển (`PC4/SDA`, `PC5/SCL`) thay vì sáu đến bảy chân giao tiếp song song, màn hình tinh thể lỏng `DS1` (`WC1602A`, 16×2 ký tự, tương thích bộ điều khiển `HD44780U`/`ST7066U` [7], [8]) được điều khiển gián tiếp thông qua IC mở rộng ngõ ra 8-bit `U3` (`PCF8574T`, kiểu vỏ SOIC-16W) [3], [4]. Ba chân chọn địa chỉ `A0`, `A1`, `A2` của `PCF8574T` được nối đất (`GND`), cố định địa chỉ I2C 7-bit là `0x20` (khung ghi 8-bit `0x40`) [3]. Hai điện trở kéo lên ngoài `R3` và `R5` (4,7 kΩ) được đặt trên đường `SDA` và `SCL` để đảm bảo mức logic cao cho bus cực máng hở I2C.
+Màn hình `DS1` (`WC1602A`, 16×2 ký tự) tương thích bộ điều khiển `HD44780U` và `ST7066U` [7], [8]. Bộ mở rộng 8-bit `U3` (`PCF8574T`, vỏ SOIC-16W) điều khiển `DS1` qua I2C nên chỉ tốn hai chân `PC4` và `PC5` [3], [4]. Ba chân `A0`, `A1`, `A2` nối `GND`, nên địa chỉ 7-bit là `0x20` (khung ghi 8-bit `0x40`) [3]. Điện trở `R5` kéo lên `SDA` và `R3` kéo lên `SCL`, cùng giá trị 4,7 kΩ, giữ mức cao cho bus hở máng. Biến trở tinh chỉnh `RV2` (10 kΩ) cấp điện áp cho chân `VO` để chỉnh độ tương phản.
 
-Độ tương phản chữ trên `DS1` được chỉnh cơ học bằng biến trở tinh chỉnh `RV2` (10 kΩ) cấp điện áp vào chân `VO` của LCD. Mạch đèn nền LCD (LED backlight) sử dụng transistor NPN `Q1` (`SS8050`, đóng gói SOT-23 [11]) hoạt động như khóa đóng cắt phía thấp (low-side switch), được kích cực nền trực tiếp từ chân `P3` (`BL`) của `PCF8574T` kết hợp điện trở kéo lên `R2` (4,7 kΩ) nối từ `P3` lên `+5V` để đảm bảo dòng phân cực khi ngõ ra ở mức cao. Nguồn cấp cho cực dương đèn nền đi qua cầu nối chọn `JP1` và điện trở hạn dòng `R1` (100 Ω). Cách dùng `Q1` rời giúp tách dòng đèn nền (thường vài chục mA) khỏi khả năng chịu dòng của ngõ ra chuẩn bán song hướng (quasi-bidirectional) trên `PCF8574T` (giới hạn kéo xuống tối đa 25 mA/chân, tổng 80 mA toàn chip [3]), đảm bảo IC mở rộng luôn làm việc trong vùng an toàn.
+Đèn nền LCD do transistor NPN `Q1` (`SS8050`, SOT-23) đóng cắt phía thấp [11]. Cực nền của `Q1`, tức chân 1, nối `P3` (`BL`) của `U3`. Cực phát ở chân 2 nối `GND`, còn cực góp ở chân 3 nối cực âm `K`, tức chân 16 của `DS1`. Điện trở `R2` (4,7 kΩ) kéo `P3` lên `+5V` và cấp dòng nền khoảng $(5 - 0,7)/4700 \approx 0,91\text{ mA}$. Cực dương đèn nền, tức chân 15 của `DS1`, nhận +5 V qua điện trở `R1` 100 Ω và cầu hàn `JP1`. `JP1` mở mặc định nên phải được hàn chập khi lắp, nếu không đèn nền không sáng.
+
+Dùng `Q1` rời tách dòng đèn nền, thường vài chục mA, khỏi ngõ ra bán song hướng của `PCF8574T`. Ngõ ra này chỉ kéo xuống tối đa 25 mA mỗi chân và 80 mA toàn chip [3], nên IC mở rộng luôn làm việc trong vùng an toàn.
 
 ### 3.2.6 Khối giao tiếp UART
 
-Khối giao tiếp nối tiếp được đưa ra đầu nối 3 chân `J3` (1×3) với thứ tự lần lượt: chân 1 (`GND`), chân 2 (`TX_MCU` nối `PD1/TXD`) và chân 3 (`RX_MCU` nối `PD0/RXD`). Việc bố trí chân nối trực tiếp theo mức logic TTL 5 V cho phép cắm nhanh mạch chuyển đổi USB-UART rời (như CH340, CP2102 hoặc FT232) trong quá trình kiểm thử và giám sát trên máy tính mà không phải tích hợp thêm IC giao tiếp USB trên bo mạch, đồng thời giảm diện tích PCB và tránh nhiễu xung nhịp USB. Khi kết nối, người vận hành cần đấu chéo `TX_MCU` vào `RX` và `RX_MCU` vào `TX` của bộ chuyển đổi, đồng thời nối chung `GND`.
+Khối giao tiếp nối tiếp được đưa ra đầu nối 3 chân `J3` (1×3): chân 1 `GND`, chân 2 `TX_MCU` nối `PD1/TXD` và chân 3 `RX_MCU` nối `PD0/RXD`. Mức logic TTL 5 V cho phép cắm mạch chuyển đổi USB-UART rời như CH340, CP2102 hoặc FT232. Bo mạch nhờ đó không cần IC giao tiếp USB, diện tích PCB nhỏ hơn và tránh được nhiễu xung nhịp USB. Khi kết nối, cần đấu chéo `TX_MCU` vào chân `RX` và `RX_MCU` vào chân `TX` của bộ chuyển đổi, đồng thời nối chung `GND`.
 
-*Bảng 3.2: Tóm tắt các khối mạch nguyên lý và linh kiện chính (BOM chi tiết 44 linh kiện tham chiếu Phụ lục A, Bảng A.1)*
+*Bảng 3.3: Tóm tắt các khối mạch nguyên lý và linh kiện chính (BOM đầy đủ 44 linh kiện ở Bảng A.1, Phụ lục A)*
 
 | STT | Khối chức năng | Ký hiệu & linh kiện chính | Giá trị / Mã linh kiện | Vai trò kỹ thuật |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | Nguồn & bảo vệ ngược cực | `J4`, `D5`, `U2`, `C5`, `C7`, `C12`, `C3`/`C4`/`C8`/`C10`/`C11`, `D1` | `SS34`, `LM7805`, `C5`/`C7` 10 µF (DNP, không lắp), `C12` 100 µF, 100 nF, LED + `RN1` (1 kΩ) | Chống ngược cực, ổn áp +5 V, lọc nguồn động cơ và khử nhiễu cao tần |
-| 2 | Vi điều khiển & nạp ISP | `U1`, `Y1`, `C1`, `C2`, `NRST_SW1`, `R4`, `C9`, `J5`, `JP2` | `ATmega8L-8P`, 8 MHz, 22 pF, 10 kΩ, < 10 nF | Xử lý trung tâm, tạo xung nhịp chính xác, đặt lại và nạp chương trình ISP |
-| 3 | Cầu H & giao tiếp Encoder | `U4`, `R6`, `J1` (6 chân), `R7`, `R8` | `DRV8872DDA`, 10 kΩ, 4,7 kΩ | Lái động cơ DC, kéo lên `~FAULT`, đấu nối `M1`/`M2` và kéo lên xung Encoder |
-| 4 | Nút nhấn, LED & biến trở | `Run_Forward1`, `Stop1`, `Run_Backward1`, `RN1`, `D2`–`D4`, `RN2`, `RV1`, `C6` | `RN1` (1 kΩ), `RN2` (4,7 kΩ), 10 kΩ, 100 nF | Điều khiển tại chỗ active-HIGH, chỉ thị trạng thái và đặt tốc độ tương tự lọc RC |
+| 1 | Nguồn & bảo vệ ngược cực | `J4`, `D5`, `U2`, `C12`, `C3`/`C4`/`C10`, `C11`, `C5`/`C7`, `D1` | `SS34`, `LM7805`, `C12` 100 µF, 100 nF, `C5`/`C7` 10 µF (DNP, không lắp), LED + `RN1` (1 kΩ) | Chống ngược cực, ổn áp +5 V, lọc nguồn động cơ và khử nhiễu cao tần |
+| 2 | Vi điều khiển & nạp ISP | `U1`, `Y1`, `C1`, `C2`, `C8`, `NRST_SW`, `R4`, `C9`, `J5`, `JP2` | `ATmega8L-8P`, 8 MHz, 22 pF, 100 nF (`AREF`), 10 kΩ, < 10 nF | Xử lý trung tâm, tạo xung nhịp, lọc `AREF`, đặt lại và nạp chương trình ISP |
+| 3 | Cầu H & giao tiếp Encoder | `U4`, `R6`, `J1` (6 chân), `R8`, `R7` | `DRV8872DDA`, 10 kΩ, 4,7 kΩ | Lái động cơ DC, kéo lên `~FAULT`, đấu nối `M1`/`M2` và kéo lên xung Encoder |
+| 4 | Nút nhấn, LED & biến trở | `Run_Forward`, `Stop`, `Run_Backward`, `RN1`, `D2`–`D4`, `RN2`, `RV1`, `C6` | `RN1` (4×1 kΩ), `RN2` (4×4,7 kΩ), 10 kΩ, 100 nF | Điều khiển tại chỗ active-HIGH, chỉ thị nút nhấn và đặt tốc độ tương tự có lọc RC |
 | 5 | Hiển thị LCD I2C | `U3`, `R3`, `R5`, `DS1`, `RV2`, `JP1`, `R1`, `Q1`, `R2` | `PCF8574T` (`0x20`), 4,7 kΩ, `WC1602A`, 10 kΩ, 100 Ω, `SS8050` | Giao tiếp I2C điều khiển LCD 4-bit, chỉnh tương phản và đóng cắt đèn nền |
 | 6 | Giao tiếp UART | `J3` (1×3) | `1:GND`, `2:TX_MCU`, `3:RX_MCU` | Kết nối bộ chuyển đổi USB-UART ngoài phục vụ CLI và ghi log |
 
-### 3.2.7 Tính toán và kiểm chứng giá trị linh kiện chủ chốt
+### 3.2.7 Tính toán và kiểm chứng giá trị linh kiện
 
-Một số linh kiện thụ động và bán dẫn trong mạch cần được kiểm chứng bằng công thức tiêu chuẩn từ datasheet để làm rõ điều kiện hoạt động an toàn.
+Một số giá trị linh kiện được kiểm lại bằng công thức trong datasheet để làm rõ điều kiện làm việc an toàn.
 
-**Kiểm tra điện trở kéo lên bus I2C (`R3`, `R5` = 4,7 kΩ):** Theo đặc tả bus I2C Standard-mode (100 kHz) của NXP (`UM10204` Rev. 7.0) [12], biên dưới và biên trên của điện trở kéo lên $R_p$ xác định theo công thức (3.1):
+**Điện trở kéo lên bus I2C, `R3` và `R5` = 4,7 kΩ:** Theo (2.6) ở mục 2.4.1, biên dưới $R_{p(\min)} \approx 1,53\text{ k}\Omega$ nhỏ hơn 4,7 kΩ, nên điều kiện dòng kéo xuống được thỏa. Biên trên phụ thuộc điện dung bus $C_b$. Để $R_{p(\max)} \ge 4,7\text{ k}\Omega$ ở chế độ 100 kHz, điện dung bus phải thỏa (3.1):
 
-$$R_{p(\min)} = \frac{V_{DD(\max)} - V_{OL(\max)}}{I_{OL(\min)}}, \qquad R_{p(\max)} = \frac{t_{r(\max)}}{0,8473 \times C_b} \tag{3.1}$$
+$$C_b \le \frac{t_{r(\max)}}{0,8473 \times R_p} = \frac{1000 \times 10^{-9}}{0,8473 \times 4700} \approx 251\text{ pF} \tag{3.1}$$
 
-trong đó $V_{DD(\max)} = 5,0\text{ V}$ là điện áp nguồn logic (chưa tính dung sai ổn áp), $V_{OL(\max)} = 0,4\text{ V}$ là điện áp ngõ ra mức thấp cực đại, $I_{OL(\min)} = 3\text{ mA}$ là dòng kéo xuống tối thiểu, $t_{r(\max)} = 1000\text{ ns}$ là thời gian sườn lên cực đại ở chế độ 100 kHz, và $C_b$ (pF) là điện dung tổng ký sinh trên mỗi đường `SDA`/`SCL` [12]. Thay số vào (3.1) thu được $R_{p(\min)} = (5,0 - 0,4)/0,003 \approx 1,53\text{ k}\Omega$. Ở chiều ngược lại, nếu xét biên xấu nhất $C_{b(\max)} = 400\text{ pF}$ thì $R_{p(\max)} \approx 2,95\text{ k}\Omega$, nhỏ hơn giá trị 4,7 kΩ đang dùng trên mạch. Tuy nhiên, giải ngược bất phương trình $R_{p(\max)} \ge 4,7\text{ k}\Omega$ từ (3.1) cho điều kiện (3.2):
+trong đó $t_{r(\max)} = 1000\text{ ns}$ theo `UM10204` [12] và $R_p = 4,7\text{ k}\Omega$. Bo mạch chỉ có một thiết bị `PCF8574T` đặt gần vi điều khiển, nên $C_b$ ước tính dưới 100 pF, ứng với $R_{p(\max)} \approx 11,8\text{ k}\Omega$. Giá trị 4,7 kΩ vì vậy thỏa chuẩn I2C 100 kHz, miễn là không thêm cáp dài hay thiết bị song song làm $C_b$ vượt 251 pF.
 
-$$C_b \le \frac{1000 \times 10^{-9}}{0,8473 \times 4700} \approx 251\text{ pF} \tag{3.2}$$
+**Điện trở hạn dòng đèn nền (`R1` = 100 Ω):** Khi `P3` ở mức cao, `Q1` dẫn bão hòa với $V_{CE(\text{sat})} \le 0,5\text{ V}$ tại $I_C = 500\text{ mA}$ và $I_B = 50\text{ mA}$ [11]. Ở dòng vài chục mA, giá trị thực nhỏ hơn nhiều. Dòng qua đèn nền xấp xỉ theo (3.2):
 
-Do bo mạch chỉ chứa duy nhất một thiết bị `target` (`slave`) là `PCF8574T` nằm gần `ATmega8L-8P` trên đường mạch ngắn của PCB kích thước 85,00 mm × 85,68 mm, điện dung thực tế $C_b$ thường nhỏ hơn 100 pF (ứng với $R_{p(\max)} \approx 11,8\text{ k}\Omega$). Vì vậy giá trị $R_3 = R_5 = 4,7\text{ k}\Omega$ thỏa mãn chuẩn I2C 100 kHz với điều kiện (3.2) được giữ vững (không mắc thêm cáp dài hay nhiều thiết bị song song làm $C_b$ vượt 250 pF).
+$$I_{\text{BL}} = \frac{V_{DD} - V_{F,\text{BL}} - V_{CE(\text{sat})}}{R_1} \tag{3.2}$$
 
-**Tính toán điện trở hạn dòng đèn nền LCD (`R1` = 100 Ω):** Khi `PCF8574T` xuất mức cao tại `P3` (`BL`), transistor `Q1` (`SS8050`) dẫn bão hòa với điện áp rơi bão hòa $V_{CE(\text{sat})} \le 0,5\text{ V}$ (tại $I_C = 500\text{ mA}$, $I_B = 50\text{ mA}$; thực tế nhỏ hơn nhiều ở dòng vài chục mA) [11]. Dòng điện qua đèn nền LED xấp xỉ theo công thức (3.3):
+trong đó $V_{DD} = 5,0\text{ V}$, $R_1 = 100\text{ }\Omega$ và $V_{F,\text{BL}}$ là điện áp thuận của cụm LED nền. Thông số này chưa có trong tài liệu của mã `WC1602A`, nên báo cáo chưa thay số cho (3.2); nội dung đã được ghi nhận ở mục 2.5. Transistor `SS8050` chịu $I_C = 1,5\text{ A}$ và $P_C = 300\text{ mW}$ [11], dư biên an toàn cho đèn nền 16×2 tiêu thụ vài chục mA.
 
-$$I_{\text{BL}} = \frac{V_{DD} - V_{F,\text{BL}} - V_{CE(\text{sat})}}{R_1} \tag{3.3}$$
-
-trong đó $V_{DD} = 5,0\text{ V}$, $R_1 = 100\text{ }\Omega$, và $V_{F,\text{BL}}$ là điện áp thuận của cụm LED nền màn hình `WC1602A`. Do chưa có datasheet chính thức của đúng mã `WC1602A` `[cần xác minh: điện áp thuận Vf và dòng định mức đèn nền WC1602A]`, báo cáo chưa thay số chốt $I_{\text{BL}}$ trong (3.3). Về mặt an toàn đóng cắt, transistor `SS8050` chịu dòng cực góp $I_C = 1,5\text{ A}$ và công suất $P_C = 300\text{ mW}$ [11], dư biên an toàn lớn cho mọi đèn nền LCD 16×2 tiêu chuẩn (vốn tiêu thụ vài chục mA).
-
-**Đánh giá tổn hao nhiệt trên `LM7805` (`U2`) và diode `SS34` (`D5`):** Công suất tiêu tán trên IC ổn áp tuyến tính và diode bảo vệ ngược cực được tính lần lượt theo công thức (3.4):
-
-$$P_d = (V_{\text{in}} - V_{\text{out}}) \times I_{\text{load}}, \qquad P_D = V_F \times I_{\text{motor,tb}} \tag{3.4}$$
-
-trong đó $V_{\text{out}} = 5,0\text{ V}$ (dải 4,8–5,2 V tại $T_J = 25\,^\circ\text{C}$), điện áp rơi tối thiểu (dropout voltage) điển hình là 2,0 V tại 1,0 A [5], [6], $V_F \le 0,50\text{–}0,55\text{ V}$ [9], [10], $I_{\text{load}}$ (A) là dòng tải nhánh logic +5 V đi qua `LM7805`, và $I_{\text{motor,tb}}$ (A) là dòng điện trung bình đi qua diode `D5` (bao gồm cả dòng cấp tầng động cơ). Để `LM7805` duy trì ổn áp đúng 5 V, điện áp ngõ vào sau `D5` phải đạt tối thiểu 7,0 V (tương ứng nguồn cấp tại `J4` không thấp hơn khoảng 7,5 V ở tải danh định và không vượt quá 35 V — giới hạn $V_{\text{IN}(\max)}$ của `LM7805` [5], [6]). Lưu ý thêm dòng ra cực đại được TI công bố là 1,5 A (với tản nhiệt đủ) [5] trong khi onsemi đảm bảo tối thiểu 1,0 A [6], nên khi tính thiết kế cần giới hạn biên an toàn dưới 1,0 A. Việc đánh giá định lượng tổn hao $P_d$ theo (3.4) và nhu cầu gắn tản nhiệt nhôm rời cho `U2` hiện đang chờ thông số nguồn thực tế `[cần số liệu: điện áp cấp đầu vào V_in (V) và dòng tải cực đại nhánh +5 V I_load (A)]`.
+**Tổn hao nhiệt trên `U2` và `D5`:** Công suất tiêu tán của `LM7805` và `SS34` tính theo hai công thức tổn hao ở mục 2.5. Để giữ đúng 5 V, điện áp sau `D5` phải đạt tối thiểu 7,0 V, tức nguồn tại `J4` cần từ khoảng 7,5 V trở lên. Giới hạn trên của ngõ vào `LM7805` là 35 V [5], [6]. Dòng ra tối đa là 1,5 A theo TI [5] và tối thiểu đảm bảo 1,0 A theo onsemi [6], nên thiết kế giữ dòng tải dưới 1,0 A. Việc tính $P_d$ và quyết định gắn tản nhiệt cho `U2` chờ số liệu nguồn thực tế đã nêu ở mục 2.5.
 
 ## 3.3 Thiết kế mạch in PCB
 
-Từ sơ đồ nguyên lý đã hoàn thiện, mạch in hai lớp (`F.Cu` và `B.Cu`) được thiết kế và xuất bản trên KiCad tại tệp `hardware/hardware.kicad_pcb`. Thông số vật lý đã kiểm chứng trực tiếp từ tệp thiết kế gồm: kích thước bo mạch **85,00 mm × 85,68 mm**, tổng cộng **44 dấu chân linh kiện (footprints)**, **415 đoạn mạch (tracks)** và **64 lỗ xuyên liên kết lớp (vias)**. Toàn bộ dữ liệu sản xuất (Gerber và tệp khoan lỗ NC Drill) đã được đóng gói sẵn sàng đặt gia công tại `hardware/HuyThuan_Gerber/HuyThuan.zip`. Các thông số chưa trích xuất trực tiếp từ báo cáo KiCad gồm độ rộng cụ thể của đường công suất/tín hiệu, độ dày lớp đồng `[cần số liệu: độ rộng đường mạch công suất/tín hiệu (mm), độ dày đồng (oz)]` và kết quả chạy kiểm tra quy tắc điện/thiết kế `[cần số liệu: kết quả ERC và DRC trên KiCad (số lỗi, số cảnh báo)]`.
+Mạch in hai lớp `F.Cu` và `B.Cu` được thiết kế tại `hardware/hardware.kicad_pcb`. Bo mạch có kích thước 85,00 mm × 85,68 mm, gồm 44 dấu chân linh kiện, 415 đoạn mạch và 64 lỗ xuyên. Bộ Gerber và tệp khoan nằm tại `hardware/HuyThuan_Gerber/HuyThuan.zip`. Độ rộng đường mạch được chia theo chức năng:
 
-Quá trình bố trí linh kiện và đi dây tuân thủ bốn nguyên tắc kỹ thuật nhằm giảm nhiễu điện từ và đảm bảo tản nhiệt cho tầng công suất:
+- **0,4 mm:** 303 đoạn mạch tín hiệu.
+- **1,0 mm:** 107 đoạn mạch nguồn và `GND`.
+- **2,0 mm:** 5 đoạn đường công suất chính.
 
-- **Tách biệt vùng công suất và vùng tín hiệu nhạy:** Các đường dòng lớn và sườn chuyển mạch nhanh (`M1`, `M2`, đường nguồn chính `VCC` và tụ lọc `C12`) được gom về gần đầu nối `J1` và `J4` ở biên bo mạch, cách xa vùng thạch anh `Y1`, đường tương tự `ADC0` từ biến trở `RV1`, bus I2C (`SDA`/`SCL`) và cặp dây xung Encoder (`INT0`/`INT1`). Việc bố trí ngắn đường dẫn `TIM1_A` và `TIM1_B` từ `U1` tới `U4` hạn chế phát xạ nhiễu ở tần số sóng mang 31,25 kHz.
-- **Tản nhiệt cho IC cầu H `DRV8872DDA`:** Do sử dụng gói dán bề mặt `HTSOP-8-1EP` có pad nhiệt PowerPAD ở mặt đáy, vùng đồng dưới chân `U4` được nối xuống lớp đất rộng kết hợp các lỗ xuyên nhiệt (thermal vias) nhằm dẫn nhiệt nhanh sang mặt đồng đối diện [2]. Giải pháp này giúp giảm nhiệt trở tiếp giáp–môi trường ($R_{\theta JA}$), hạn chế nguy cơ kích hoạt nhầm bảo vệ quá nhiệt `TSD` khi động cơ làm việc gần dòng định mức.
-- **Đặt tụ khử nhiễu sát chân cấp nguồn:** Các tụ gốm 100 nF (`C3`, `C4`, `C8`, `C10`, `C11`) cùng cặp tụ 22 pF (`C1`, `C2`) được đặt gần sát các chân nguồn và chân thạch anh của `U1`, `U3`, `U4` nhằm thu hẹp diện tích vòng dòng cao tần, giảm cảm ký sinh và giữ phẳng điện áp tham chiếu `AVCC` cho bộ chuyển đổi ADC.
-- **Thuận tiện thao tác và đấu nối:** Ba nút nhấn điều khiển (`Run_Forward1`, `Stop1`, `Run_Backward1`), LED trạng thái (`D1`–`D4`), chiết áp `RV1`, đầu nối UART `J3` và đầu nối nạp ISP `J5` được sắp xếp hướng ra các cạnh bo mạch hoặc vùng thoáng phía trước để không bị vướng dây động cơ và dễ quan sát màn hình LCD `DS1` khi thử nghiệm.
+Hồ sơ hiện chưa có độ dày đồng gia công `[cần số liệu: độ dày đồng gia công, oz]` và kết quả kiểm tra quy tắc `[cần số liệu: số lỗi và số cảnh báo ERC, DRC trên KiCad]`. Bố trí linh kiện và đi dây theo bốn nguyên tắc nhằm giảm nhiễu điện từ và tản nhiệt cho tầng công suất:
 
-Bản vẽ bố trí mạch in 2D hai lớp và mô hình 3D hoàn thiện của bo mạch được chèn tại khung Hình 3.3 và Hình 3.4.
+- **Tách vùng công suất và vùng tín hiệu nhạy:** Đường dòng lớn và sườn chuyển mạch nhanh gồm `M1`, `M2`, `VCC` và tụ `C12` được gom gần `J1`, `J4` ở biên bo mạch. Chúng cách xa thạch anh `Y1`, đường `ADC0`, bus I2C và cặp xung Encoder. Đường `TIM1_A`, `TIM1_B` từ `U1` đến `U4` được giữ ngắn để hạn chế phát xạ ở sóng mang 31,25 kHz.
+- **Tản nhiệt cho `DRV8872DDA`:** Gói `HTSOP-8-1EP` có PowerPAD ở mặt đáy, nên vùng đồng dưới `U4` nối xuống lớp đất rộng kèm các lỗ xuyên nhiệt để dẫn nhiệt sang mặt đối diện [2]. Giải pháp này giảm nhiệt trở $R_{\theta JA}$ và hạn chế kích hoạt nhầm `TSD` khi động cơ chạy gần dòng định mức.
+- **Đặt tụ sát chân cấp nguồn:** Các tụ 100 nF `C3`, `C4`, `C10`, `C11` đặt gần chân nguồn của IC, còn `C8` và `C6` đặt gần `AREF` và `ADC0`. Cặp tụ 22 pF `C1`, `C2` đặt gần chân thạch anh. Cách đặt này thu hẹp vòng dòng cao tần và giữ phẳng điện áp tham chiếu cho ADC.
+- **Thuận tiện thao tác:** Ba nút nhấn, LED `D1`–`D4`, chiết áp `RV1`, đầu nối UART `J3` và đầu nối nạp `J5` hướng ra cạnh bo mạch. Màn hình `DS1` dễ quan sát và dây động cơ không vướng thao tác.
 
-> **[VỊ TRÍ CHÈN ẢNH — Hình 3.3]**
->
-> **Nội dung cần chèn:** Ảnh chụp bố trí mạch in PCB 2D từ KiCad PCB Editor (`hardware/hardware.kicad_pcb`), hiển thị đồng thời cả hai lớp `F.Cu` và `B.Cu`, đường bao bo mạch 85,00 mm × 85,68 mm, vùng tản nhiệt có thermal vias dưới `U4` (`DRV8872DDA`) và chú thích vùng công suất/tín hiệu.
+Hình 3.3 là bản vẽ bố trí 2D hai lớp và Hình 3.4 là mô hình 3D của bo mạch.
+
+[Hình 3.3: Xuất bố trí mạch in hai lớp từ hardware/hardware.kicad_pcb]
 
 *Hình 3.3: Bản vẽ bố trí mạch in PCB 2 lớp (`F.Cu`, `B.Cu`).*
 
-> **[VỊ TRÍ CHÈN ẢNH — Hình 3.4]**
->
-> **Nội dung cần chèn:** Ảnh kết xuất mô hình 3D bo mạch PCB từ KiCad 3D Viewer (góc nhìn phối cảnh mặt trên thấy rõ vị trí `U1` DIP-28, `U2` TO-220, `U4` HTSOP-8-1EP, các đầu nối `J1`, `J3`, `J4`, `J5`, nút nhấn và màn hình/header LCD).
+[Hình 3.4: Kết xuất mô hình 3D bo mạch từ KiCad 3D Viewer]
 
-*Hình 3.4: Mô hình 3D bo mạch PCB hoàn thiện.*
+*Hình 3.4: Mô hình 3D bo mạch PCB.*
 
 ## 3.4 Thiết kế kiến trúc phần mềm (Firmware)
 
 ### 3.4.1 Tổ chức mô-đun và cấu trúc dữ liệu
 
-Do `ATmega8L-8P` chỉ có 8 KB Flash (còn 7680 B cho ứng dụng sau bootloader MiniCore) và 1024 B SRAM [1], firmware được xây dựng theo kiến trúc phân lớp năm mô-đun độc lập kèm tệp điều phối `main.cpp`, sử dụng hoàn toàn kiểu số nguyên cố định độ rộng (`stdint.h`) và truy cập ngoại vi trực tiếp ở mức thanh ghi thay vì phụ thuộc các thư viện nặng như `<Wire.h>` hay đối tượng `String`. Toàn bộ thuật toán cấm sử dụng phép toán dấu phẩy động (`float`, `double`) nhằm tiết kiệm không gian mã nguồn và rút ngắn thời gian thực thi trong vòng lặp điều khiển. Vai trò từng tệp mã nguồn như sau:
+`ATmega8L-8P` có 8 KB Flash, trong đó 7680 B dành cho ứng dụng sau bootloader MiniCore, và 1024 B SRAM [1]. Firmware vì vậy gồm năm mô-đun cùng tệp điều phối `main.cpp`, dùng số nguyên độ rộng cố định của `stdint.h` và truy cập ngoại vi ở mức thanh ghi. Mã nguồn không dùng `float`, `double`, `String` hay `<Wire.h>`. Vai trò từng tệp như sau:
 
-- **`include/config.h`:** Tập trung toàn bộ hằng số định thời, tinh chỉnh, ánh xạ bit chân I/O và định nghĩa các kiểu dữ liệu chung (`ControlMode`, `MotorDir`, `SystemState`, `UartCmdType`, `UartCmd`).
-- **`src/motor_control.cpp` & `include/motor_control.h`:** Quản lý `Timer1` Fast PWM 8-bit (31,25 kHz), ngõ vào `~FAULT`, trình phục vụ ngắt ngoài `ISR(INT0_vect)` đếm xung Encoder, phép tính RPM nguyên tử và bộ đọc `ADC0` kèm lọc trung bình trượt hàm mũ (EMA).
-- **`src/buttons.cpp` & `include/buttons.h`:** Quét, chống dội (30 ms) và phân tách sự kiện cạnh lên, nhấn giữ và nhấn ngắn/nhấn giữ nút `STOP` (1500 ms) cho ba nút nhấn tích cực cao.
-- **`src/lcd_i2c.cpp` & `include/lcd_i2c.h`:** Trình điều khiển TWI phần cứng (100 kHz) có giới hạn vòng chờ chống treo bus, khởi tạo LCD `HD44780U` chế độ 4-bit qua `PCF8574T` (`0x20`) và cơ chế bỏ qua khung hình không đổi (diff-skip).
-- **`src/uart_cli.cpp` & `include/uart_cli.h`:** Trình điều khiển USART (9600 bps, khung 8N1), bộ đệm dòng lệnh không chặn 24 B, bộ phân tích tám lệnh CLI, chuỗi trợ giúp lưu trong Flash (`PROGMEM`/`PSTR`) và hàm ghi log trạng thái định kỳ.
-- **`src/main.cpp`:** Khởi tạo hệ thống (`setup()`), duy trì vòng lặp điều phối không chặn (`loop()`) theo `millis()`, thực thi máy trạng thái chế độ hoạt động, chốt lỗi `~FAULT` và thuật toán ramp.
+- **`include/config.h`:** hằng số định thời, tham số tinh chỉnh, ánh xạ bit chân I/O và các kiểu dữ liệu chung như `ControlMode`, `MotorDir`, `SystemState`, `UartCmdType`, `UartCmd`.
+- **`src/motor_control.cpp` và `include/motor_control.h`:** `Timer1` Fast PWM 8-bit, ngõ vào `~FAULT`, `ISR(INT0_vect)` đếm xung Encoder, tính RPM nguyên tử, đọc `ADC0` kèm lọc EMA và vùng chết `POT_DEADBAND_PCT`.
+- **`src/buttons.cpp` và `include/buttons.h`:** quét ba nút nhấn tích cực cao, chống dội 30 ms và phân biệt nhấn ngắn với nhấn giữ 1500 ms của nút `Stop`.
+- **`src/lcd_i2c.cpp` và `include/lcd_i2c.h`:** trình điều khiển TWI phần cứng 100 kHz có giới hạn vòng chờ, khởi tạo `HD44780U` 4-bit qua `PCF8574T` và bỏ qua khung hình không đổi.
+- **`src/uart_cli.cpp` và `include/uart_cli.h`:** USART 9600 bps 8N1, bộ đệm dòng lệnh không chặn 24 B, bộ phân tích tám lệnh, chuỗi trợ giúp trong Flash và ghi log trạng thái định kỳ.
+- **`src/main.cpp`:** hàm `setup()`, vòng lặp `loop()` theo `millis()`, máy trạng thái chế độ, chốt lỗi `~FAULT` và bộ tăng giảm tốc.
 
-Trao đổi dữ liệu giữa các mô-đun được chuẩn hóa thông qua ba cấu trúc (`struct`) gọn nhẹ:
+Dữ liệu giữa các mô-đun được trao đổi qua ba cấu trúc:
 
-1. **`SystemState`:** Lưu trạng thái toàn cục của hệ thống gồm `mode` (`MODE_POT` hoặc `MODE_BTN`), `dir` (`DIR_STOP`, `DIR_FWD`, `DIR_REV`), `signed_pct` (`-100..+100`), `duty_pct` (`0..100` thực tế xuất ra động cơ), `rpm` (`int16_t` tốc độ có dấu từ Encoder), `fault` (cờ chốt lỗi `0`/`1`) và `log_enabled` (cờ bật/tắt xuất log UART).
-2. **`ButtonEvents`:** Chuyển giao sự kiện tức thời mỗi chu kỳ `loop()` gồm hai cờ mức đã chống dội (`fwd_held`, `back_held`) và bốn cờ xung một chu kỳ (`fwd_press`, `back_press`, `stop_short`, `mode_toggle`).
-3. **`UartCmd`:** Gồm `type` (`UartCmdType`, liệt kê chín giá trị từ `CMD_NONE` đến `CMD_HELP`) và `value` (`int8_t` trong dải `-100..+100` dành riêng cho lệnh `CMD_SET_SPEED`).
+1. **`SystemState`:** lưu `mode` (`MODE_POT` hoặc `MODE_BTN`), `dir`, `signed_pct` từ −100 đến +100, `duty_pct` từ 0 đến 100, `rpm` có dấu, cờ chốt lỗi `fault` và cờ log `log_enabled`.
+2. **`ButtonEvents`:** gồm hai cờ mức đã chống dội `fwd_held`, `back_held` và bốn cờ xung một chu kỳ `fwd_press`, `back_press`, `stop_short`, `mode_toggle`.
+3. **`UartCmd`:** gồm `type` kiểu `UartCmdType` có chín giá trị từ `CMD_NONE` đến `CMD_HELP`, và `value` kiểu `int8_t` từ −100 đến +100 cho lệnh `CMD_SET_SPEED`.
 
-Lưu đồ thuật toán của vòng lặp không chặn trong `main.cpp` và sơ đồ máy trạng thái các chế độ hoạt động kèm xử lý lỗi được trình bày lần lượt ở Hình 3.5 và Hình 3.6.
+Hình 3.5 là lưu đồ vòng lặp không chặn trong `main.cpp`, và Hình 3.6 là máy trạng thái chế độ hoạt động kèm xử lý lỗi.
 
 ![Lưu đồ thuật toán vòng lặp không chặn trong firmware](figures/fig_02_firmware_flow.png)
 
@@ -537,17 +599,17 @@ Lưu đồ thuật toán của vòng lặp không chặn trong `main.cpp` và s�
 
 *Hình 3.6: Sơ đồ máy trạng thái các chế độ hoạt động và xử lý lỗi.*
 
-Hình 3.5 thể hiện rõ thứ tự ưu tiên bên trong `loop()`: kiểm tra chốt lỗi phần cứng `~FAULT` luôn đứng đầu để cắt công suất ngay lập tức trước mọi thao tác khác, tiếp theo là thu thập sự kiện nút nhấn và lệnh UART không chặn, sau đó mới xét bốn bộ định thời độc lập (`t_rpm`, `t_ramp`, `t_lcd`, `t_log`). Hình 3.6 làm rõ cơ chế **chuyển chế độ bảo toàn giá trị ngõ ra (bumpless transfer)** khi thực thi `CMD_TOGGLE_MODE`: nếu chuyển từ `MODE_POT` sang `MODE_BTN`, firmware gán `btn_target = out` để giữ nguyên mức PWM tức thời thay vì giật về 0%; ngược lại khi chuyển từ `MODE_BTN` sang `MODE_POT`, firmware giữ nguyên chiều quay hiện hành (`pot_dir` theo dấu của `out`) rồi mới ramp dần biên độ về vị trí chiết áp. Ngoài ra, khi khởi động hệ thống luôn ở `MODE_POT` nhưng `pot_dir = DIR_STOP` nhằm ngăn động cơ tự quay ngoài ý muốn dù biến trở đang vặn ở mức cao.
+Hình 3.5 cho thấy thứ tự ưu tiên trong `loop()`. Kiểm tra `~FAULT` đứng đầu để cắt công suất trước mọi thao tác khác. Tiếp theo là sự kiện nút nhấn, lệnh UART, rồi bốn bộ định thời độc lập `t_rpm`, `t_ramp`, `t_lcd` và `t_log`. Hình 3.6 mô tả chuyển chế độ bảo toàn giá trị ngõ ra (bumpless transfer) khi thực thi `CMD_TOGGLE_MODE`. Từ `MODE_POT` sang `MODE_BTN`, firmware gán `btn_target = out` để giữ mức PWM tức thời thay vì giật về 0 %. Chiều ngược lại, firmware giữ chiều quay hiện hành theo dấu của `out` rồi ramp dần về vị trí chiết áp. Khi khởi động, hệ thống ở `MODE_POT` với `pot_dir = DIR_STOP`, nên động cơ không tự quay dù chiết áp đang vặn cao.
 
 ### 3.4.2 Mô-đun điều khiển động cơ, Encoder và ADC (`motor_control.cpp`)
 
-**Tạo xung PWM bằng `Timer1`:** Hàm `motor_init()` cấu hình `Timer1` ở chế độ 8-bit Fast PWM (`WGM12:0 = 5`, tương ứng `WGM10 = 1`, `WGM12 = 1`, giá trị đỉnh `TOP = 255`) với hệ số chia tần $N = 1$ (`CS10 = 1`), tạo tần số sóng mang $f_{\text{PWM}} = 8\,000\,000 / 256 = 31,25\text{ kHz}$ vượt trên ngưỡng nghe của tai người. Ở trạng thái khởi tạo, cả hai bit kết nối chân ngõ ra so sánh `COM1A1` và `COM1B1` đều tắt, còn `PB1` và `PB2` được kéo xuống mức thấp.
+**Tạo PWM bằng `Timer1`:** Hàm `motor_init()` cấu hình `Timer1` ở chế độ Fast PWM 8-bit với `TOP = 255` và hệ số chia $N = 1$. Theo (2.2) với $f_{\text{CPU}} = 8\text{ MHz}$, tần số sóng mang là 31,25 kHz, ứng với $T_{\text{PWM}} = 32\text{ µs}$ và nằm trên ngưỡng nghe của tai người. Dạng sóng ở hai chu kỳ nhiệm vụ minh họa được vẽ ở Hình 2.2. Ở trạng thái khởi tạo, `COM1A1` và `COM1B1` đều tắt còn `PB1`, `PB2` ở mức thấp.
 
-Giá trị phần trăm chu kỳ nhiệm vụ `duty` (0–100) được quy đổi sang thanh ghi so sánh `OCR1A` hoặc `OCR1B` bằng phép nhân nguyên trước khi chia theo công thức (3.5) nhằm giữ độ chính xác tối đa:
+Chu kỳ nhiệm vụ `D%` từ 0 đến 100 được quy đổi sang thanh ghi so sánh `OCR1A` hoặc `OCR1B` bằng phép nhân nguyên trước khi chia, nhằm giữ độ chính xác tối đa theo (3.3):
 
-$$\text{OCR} = \left\lfloor \frac{D_{\%} \times 255}{100} \right\rfloor \tag{3.5}$$
+$$\text{OCR} = \left\lfloor \frac{D_{\%} \times 255}{100} \right\rfloor \tag{3.3}$$
 
-Hàm `motor_drive()` (Đoạn mã 3.1) chỉ kết nối duy nhất một kênh `OC1A` hoặc `OC1B` tương ứng với chiều quay, trong khi chân còn lại luôn giữ cứng ở mức thấp (`0`) để loại trừ hoàn toàn nguy cơ dẫn xung đột ở hai ngõ vào `IN1`/`IN2`. Khi `duty == 0`, cả hai bit `COM1A1`/`COM1B1` đều bị ngắt và đưa `PB1 = PB2 = 0`, tương ứng chế độ thả trôi (coast) của `DRV8872DDA` [2].
+trong đó $D_{\%}$ là chu kỳ nhiệm vụ đặt, tính bằng phần trăm. Hàm `motor_drive()` (Đoạn mã 3.1) chỉ kết nối một kênh `OC1A` hoặc `OC1B` theo chiều quay, còn chân kia luôn giữ mức thấp. Cách này loại trừ nguy cơ dẫn xung đột ở hai ngõ vào `IN1`, `IN2`. Khi `duty == 0`, cả hai bit `COM1A1`, `COM1B1` bị ngắt và `PB1 = PB2 = 0`, tương ứng chế độ thả trôi của `DRV8872DDA` [2].
 
 ```cpp
 // Trich tu firmware/src/motor_control.cpp (dong 56-74)
@@ -574,19 +636,17 @@ void motor_drive(int8_t signed_pct)
 
 *Đoạn mã 3.1: Hàm xuất tín hiệu PWM và chọn chiều quay an toàn (`motor_drive`).*
 
-**Đo tốc độ Encoder qua ngắt ngoài `INT0`:** Chân `PD2` (`ENC_A_PIN`) được kích hoạt ngắt ngoài `INT0` theo cạnh lên (`ISC01 = 1`, `ISC00 = 1` trong thanh ghi `MCUCR` và bật `INT0` trong `GICR`). Mỗi khi có cạnh lên trên kênh A, trình phục vụ ngắt `ISR(INT0_vect)` đọc trực tiếp mức logic của chân `PD3` (`ENC_B_PIN`) để tăng hoặc giảm biến toàn cục `volatile int16_t enc_ticks` (đảo chiều đếm khi đặt cờ tiền xử lý `ENCODER_INVERT_DIR = 1`). Cần lưu ý rõ rằng thiết kế firmware hiện tại chỉ giải mã **1× (một cạnh lên trên kênh A kết hợp mức kênh B)** chứ **không** sử dụng chế độ giải mã 4× quadrature; chân `PD3` (`INT1`) chỉ đóng vai trò chân vào số thông thường.
+**Đo tốc độ Encoder qua ngắt ngoài `INT0`:** Chân `PD2` (`ENC_A_PIN`) bật ngắt ngoài theo cạnh lên, với `ISC01 = ISC00 = 1` trong `MCUCR` và `INT0` được bật trong `GICR`. Tại mỗi cạnh lên kênh A, `ISR(INT0_vect)` đọc mức `PD3` (`ENC_B_PIN`) để tăng hoặc giảm biến `volatile int16_t enc_ticks`. Với `ENCODER_INVERT_DIR = 0`, mức B thấp làm `enc_ticks` tăng và mức B cao làm giảm, như minh họa ở Hình 2.2. Firmware chỉ giải mã 1× ở cạnh lên kênh A và không dùng giải mã 4× quadrature (Bảng 2.3). Chân `PD3` vì vậy chỉ là chân vào số thông thường.
 
-Hàm `motor_rpm_sample()` (Đoạn mã 3.2) thực hiện đọc và xóa biến `enc_ticks` trong vùng tới hạn (lưu `SREG`, gọi `cli()` rồi khôi phục `SREG`). Thao tác nguyên tử này là bắt buộc trên vi điều khiển 8-bit AVR vì việc đọc/ghi biến `int16_t` mất nhiều chu kỳ máy và có thể bị `ISR(INT0_vect)` chen ngang gây sai lệch nửa cao/nửa thấp 8-bit của biến. Tốc độ RPM được tính hoàn toàn bằng số nguyên 32-bit `int32_t` theo công thức (3.6):
+Hàm `motor_rpm_sample()` (Đoạn mã 3.2) đọc rồi xóa `enc_ticks` trong vùng tới hạn: lưu `SREG`, gọi `cli()` và khôi phục `SREG`. Thao tác nguyên tử là bắt buộc vì AVR 8-bit đọc biến `int16_t` qua nhiều chu kỳ máy, và `ISR(INT0_vect)` có thể chen giữa hai nửa 8-bit. RPM được tính bằng số nguyên 32-bit theo (2.3). Với `ENCODER_PPR` = 330 và $T_s = 200\text{ ms}$, mỗi xung ứng với 60 000/66 000 = 10/11 ≈ 0,909 RPM. Phép chia nguyên cắt phần lẻ, nên 1 xung cho 0 RPM, 11 xung cho đúng 10 RPM và 100 xung cho 90 RPM thay vì 90,91 RPM. Sai số lượng tử vì vậy nhỏ hơn 1 RPM mỗi lần đo, và firmware không cần thư viện dấu phẩy động.
 
-$$\text{RPM} = \left\lfloor \frac{\text{ticks} \times 60\,000}{\text{ENCODER\_PPR} \times T_s} \right\rfloor \tag{3.6}$$
+**Đọc `ADC0` và lọc EMA dịch bit:** ADC dùng tham chiếu `AVCC` với `REFS0 = 1` và hệ số chia `clk/128` với `ADPS2:0 = 7`. Xung nhịp ADC là 62,5 kHz, nằm trong dải 50–200 kHz mà datasheet khuyến nghị để đạt độ phân giải 10-bit [1]. Bộ lọc là dạng số nguyên của (2.4). Biến tích lũy `pot_acc` lưu giá trị nhân $2^s$ với `POT_SMOOTH_SHIFT` $s = 2$, tức $\alpha = 1/4$, và được khởi tạo bằng `adc_read() << 2` để đầu ra hội tụ ngay khi cấp nguồn. Mỗi chu kỳ 50 ms, firmware cập nhật theo (3.4):
 
-Với cấu hình mặc định `ENCODER_PPR = 330` xung/vòng và cửa sổ lấy mẫu $T_s = 200\text{ ms}$, mẫu số trong (3.6) bằng 66 000, dẫn đến tỷ số quy đổi $\frac{60\,000}{66\,000} = \frac{10}{11} \approx 0,909\text{ RPM/xung}$. Do thực hiện phép chia nguyên cắt phần lẻ, các giá trị đếm nhỏ sẽ bị làm tròn xuống (ví dụ 1 xung trả về 0 RPM, 11 xung trả về 10 RPM, 100 xung trả về 90 RPM thay vì 90,91 RPM), tạo sai số lượng tử tối đa dưới 1 RPM trên mỗi lần đo nhưng hoàn toàn tránh được chi phí của thư viện dấu phẩy động.
+$$\text{pot\_acc}[k] = \text{pot\_acc}[k-1] - \left\lfloor \frac{\text{pot\_acc}[k-1]}{2^s} \right\rfloor + x[k], \qquad \text{adc}[k] = \left\lfloor \frac{\text{pot\_acc}[k]}{2^s} \right\rfloor \tag{3.4}$$
 
-**Đọc biến trở `ADC0` và lọc EMA dịch bit:** Bộ chuyển đổi ADC được cấp tham chiếu `AVCC` (`REFS0 = 1`) với hệ số chia tần `clk/128` (`ADPS2:0 = 7`), tạo xung nhịp lấy mẫu 62,5 kHz nằm trong dải khuyến nghị 50–200 kHz để đạt đủ độ phân giải 10-bit của `ATmega8` [1]. Biến tích lũy `pot_acc` lưu giá trị đã nhân hệ số $2^s$ với `POT_SMOOTH_SHIFT` $s = 2$ ($\alpha = 1/4 = 0,25$), được khởi tạo bằng `adc_read() << 2` trong `motor_init()` để đầu ra hội tụ ngay khi cấp nguồn. Việc cập nhật và quy đổi ở mỗi chu kỳ 50 ms (Đoạn mã 3.2) thực hiện theo công thức (3.7):
+trong đó $x[k]$ là mẫu ADC 10-bit ở chu kỳ $k$. Phép ép kiểu `uint32_t` trong biểu thức `adc * 100 / 1023` ngăn tràn số nguyên 16-bit, vì 1023 × 100 = 102 300 lớn hơn 65 535.
 
-$$\text{pot\_acc}[k] = \text{pot\_acc}[k-1] - \left\lfloor \frac{\text{pot\_acc}[k-1]}{2^s} \right\rfloor + x[k], \qquad \text{adc}[k] = \left\lfloor \frac{\text{pot\_acc}[k]}{2^s} \right\rfloor \tag{3.7}$$
-
-Sử dụng phép ép kiểu `uint32_t` trong biểu thức `adc * 100 / 1023` ngăn lỗi tràn số nguyên 16-bit (vì $1023 \times 100 = 102\,300 > 65\,535$). Cuối cùng, vùng chết (deadband) `POT_DEADBAND_PCT` = 2% ép mọi giá trị ≤ 2% về 0%, loại bỏ hiện tượng động cơ rít nhẹ hoặc rung khi người dùng vặn chiết áp về tận cùng bên trái nhưng còn điện áp dư nhỏ do điện trở tiếp xúc.
+Hằng `POT_DEADBAND_PCT` = 2 được định nghĩa bằng `#define` ở dòng 5 của `firmware/src/motor_control.cpp`, không nằm trong `config.h`. Mọi giá trị không vượt quá 2 % bị ép về 0 %. Động cơ nhờ vậy không rít hay rung khi chiết áp ở cuối hành trình còn điện áp dư nhỏ do điện trở tiếp xúc.
 
 ```cpp
 // Trich tu firmware/src/motor_control.cpp (dong 81-100)
@@ -616,7 +676,7 @@ uint8_t pot_read_pct(void)
 
 ### 3.4.3 Mô-đun xử lý nút nhấn (`buttons.cpp`)
 
-Hàm `buttons_init()` đặt ba chân `PD5`, `PD6`, `PD7` ở chế độ ngõ vào không bật pull-up nội (`DDRD &= ~BTN_MASK; PORTD &= ~BTN_MASK;`) do mạch đã có điện trở kéo xuống ngoài `RN1` (1 kΩ). Trong mỗi vòng `loop()`, `buttons_update()` (Đoạn mã 3.3) áp dụng bộ lọc chống dội thời gian cố định `BTN_DEBOUNCE_MS` = 30 ms cho cả ba nút nhấn đồng thời bằng mặt nạ bit: trạng thái `stable` chỉ được cập nhật khi giá trị đọc thô `raw` giữ ổn định trùng với `last_raw` liên tục ít nhất 30 ms.
+Hàm `buttons_init()` đặt `PD5`, `PD6`, `PD7` làm ngõ vào không bật pull-up nội, vì mảng `RN1` đã kéo xuống ngoài. Trong mỗi vòng `loop()`, `buttons_update()` (Đoạn mã 3.3) chống dội cả ba nút bằng mặt nạ bit với `BTN_DEBOUNCE_MS` = 30 ms. Trạng thái `stable` chỉ đổi khi giá trị thô `raw` giữ nguyên ít nhất 30 ms.
 
 ```cpp
 // Trich tu firmware/src/buttons.cpp (dong 29-47)
@@ -641,30 +701,32 @@ Hàm `buttons_init()` đặt ba chân `PD5`, `PD6`, `PD7` ở chế độ ngõ v
     }
 ```
 
-*Đoạn mã 3.3: Cơ chế chống dội 30 ms và phân biệt nhấn ngắn/nhấn giữ nút `STOP` (`buttons_update`).*
+*Đoạn mã 3.3: Cơ chế chống dội 30 ms và phân biệt nhấn ngắn/nhấn giữ nút `Stop` (`buttons_update`).*
 
-Đối với nút `STOP`, biến cờ `stop_hold_fired` đảm bảo sự kiện chuyển chế độ (`mode_toggle`) chỉ kích hoạt đúng **một lần** cho mỗi lượt nhấn giữ khi đạt ngưỡng `BTN_STOP_HOLD_MS` = 1500 ms. Khi người dùng nhả nút sau khi đã đổi chế độ, điều kiện `!stop_hold_fired` không còn đúng nên sự kiện dừng ngắn `stop_short` bị chặn hoàn toàn, tránh dừng đột ngột động cơ ngay lúc vừa chuyển từ `MODE_POT` sang `MODE_BTN` hoặc ngược lại. Ngược lại, khi nhấn ngắn dưới 1500 ms, `main.cpp` gọi tuần tự `CMD_STOP` và `CMD_CLEAR_FAULT` (cho phép xóa chốt lỗi bằng nút `STOP` nếu chân `~FAULT` đã trở về mức cao). Với nút `FWD` và `BACK`, `buttons_update()` đồng thời cung cấp cả cạnh lên (`fwd_press`/`back_press` từ `stable & ~prev`) để đảo chiều ở `MODE_POT` hoặc bước tăng đầu tiên ở `MODE_BTN`, và mức giữ (`fwd_held`/`back_held`) để liên tục cộng/trừ `btn_target` mỗi 50 ms. Trong `main.cpp`, thao tác nhấn đồng thời cả `FWD` và `BACK` sẽ tự hủy (`b.fwd_press != b.back_press` và điều kiện loại trừ ở mức giữ).
+Với nút `Stop`, cờ `stop_hold_fired` bảo đảm sự kiện `mode_toggle` chỉ phát một lần mỗi lượt giữ khi đạt `BTN_STOP_HOLD_MS` = 1500 ms. Khi nhả nút sau lúc đã đổi chế độ, điều kiện `!stop_hold_fired` sai nên `stop_short` bị chặn. Động cơ nhờ đó không dừng đột ngột ngay sau khi chuyển chế độ. Nhấn ngắn dưới 1500 ms làm `main.cpp` gọi lần lượt `CMD_STOP` và `CMD_CLEAR_FAULT`, nên nút `Stop` xóa được chốt lỗi khi `~FAULT` đã về mức cao.
+
+Nút `Run_Forward` và `Run_Backward` cung cấp hai loại tín hiệu. Cạnh lên `fwd_press`, `back_press` dùng để đảo chiều ở `MODE_POT` hoặc tăng bước đầu ở `MODE_BTN`. Mức giữ `fwd_held`, `back_held` dùng để cộng hoặc trừ `btn_target` mỗi 50 ms. Nhấn đồng thời cả hai nút tự hủy nhờ điều kiện `b.fwd_press != b.back_press` và điều kiện loại trừ ở mức giữ.
 
 ### 3.4.4 Mô-đun hiển thị LCD I2C (`lcd_i2c.cpp`)
 
-Trình điều khiển LCD tương tác trực tiếp với khối TWI phần cứng của `ATmega8L-8P` mà không dùng thư viện `<Wire.h>`. Trong `lcd_i2c_init()`, thanh ghi được nạp `TWBR = 32`, `TWSR = 0` (`TWPS = 0`, prescaler bằng 1), cho tốc độ đường truyền chuẩn $f_{\text{SCL}} = \frac{8\,000\,000}{16 + 2 \times 32 \times 1} = 100\text{ kHz}$ [1]. Mọi vòng chờ cờ `TWINT` và bit `TWSTO` đều được giới hạn bởi `TWI_TIMEOUT_LOOPS = 2000U`; nếu dây `SDA`/`SCL` bị lỏng hoặc LCD không gắn vào mạch, hàm tự thoát an toàn sau khi gửi tín hiệu `STOP`, không làm treo vòng lặp điều khiển động cơ.
+Trình điều khiển LCD dùng trực tiếp khối TWI phần cứng và không dùng `<Wire.h>`. Hàm `lcd_i2c_init()` nạp `TWBR = 32` và `TWSR = 0`, cho $f_{\text{SCL}} = 100\text{ kHz}$ theo (2.5) với $f_{\text{CPU}} = 8\text{ MHz}$ [1]. Mọi vòng chờ cờ `TWINT` và bit `TWSTO` bị giới hạn bởi `TWI_TIMEOUT_LOOPS = 2000U`. Nếu `SDA` hoặc `SCL` lỏng, hoặc LCD không gắn vào mạch, hàm gửi `STOP` rồi thoát an toàn và vòng lặp điều khiển động cơ không bị treo.
 
-Mỗi lần ghi `PCF8574T` (`0x20`, khung ghi 8-bit `0x40`) đều kiểm tra mã trạng thái phần cứng gồm `TWI_START` (`0x08`), `TWI_REP_START` (`0x10`), `TWI_MT_SLA_ACK` (`0x18`) và `TWI_MT_DATA_ACK` (`0x28`). Ánh xạ ngõ ra từ `PCF8574T` sang LCD cố định ở dạng phổ biến: `P0 = RS`, `P1 = RW` (luôn 0 vì chỉ ghi), `P2 = E`, `P3 = BL` (luôn bật mức 1), và `P4..P7 = D4..D7`. Chuỗi khởi tạo chế độ 4-bit bám đúng quy trình datasheet `HD44780U` [7]: chờ 60 ms sau cấp nguồn (> 40 ms), bật đèn nền, gửi nibble `0x03` ba lần (trễ 5 ms, 1 ms, 1 ms), gửi `0x02` chuyển chế độ 4-bit, sau đó gửi bốn lệnh 1 B gồm `0x28` (4-bit, 2 dòng, ma trận 5×8), `0x0C` (bật hiển thị, tắt con trỏ), `0x06` (tự tăng con trỏ, không dịch khung) và `0x01` (xóa màn hình, trễ 2 ms).
+Mỗi lần ghi `PCF8574T` kiểm tra các mã trạng thái `TWI_START` = `0x08`, `TWI_REP_START` = `0x10`, `TWI_MT_SLA_ACK` = `0x18` và `TWI_MT_DATA_ACK` = `0x28`. Ánh xạ ngõ ra như sau: `P0` là `RS`, `P1` là `RW` luôn bằng 0 vì chỉ ghi, `P2` là `E`, `P3` là `BL` luôn bằng 1, và `P4`–`P7` là `D4`–`D7`. Chuỗi khởi tạo 4-bit bám datasheet `HD44780U` [7]. Firmware chờ 60 ms sau cấp nguồn, bật đèn nền, gửi nibble `0x03` ba lần với trễ 5 ms, 1 ms và 1 ms, rồi gửi `0x02` để vào chế độ 4-bit. Sau đó bốn lệnh `0x28`, `0x0C`, `0x06` và `0x01` chọn hai dòng ma trận 5×8, bật hiển thị tắt con trỏ, tự tăng con trỏ không dịch khung và xóa màn hình với trễ 2 ms.
 
-Bản tin hiển thị có định dạng cố định 2 dòng × 16 ký tự để tránh dư ký tự cũ khi giá trị thay đổi độ dài chữ số:
+Bản tin hiển thị có định dạng cố định 2 dòng × 16 ký tự để không còn ký tự cũ khi số chữ số thay đổi:
 
-- **Dòng 0 (địa chỉ DDRAM `0x80`):** `M:POT D:FWD 075%` — trong đó chế độ là `POT` hoặc `BTN`, trạng thái là `FWD`, `REV`, `STP` hoặc `FLT` (ưu tiên `FLT` khi `state->fault = 1`), và `duty_pct` định dạng ba chữ số có đệm số 0.
-- **Dòng 1 (địa chỉ DDRAM `0xC0`):** `SPD: +0125 RPM  ` — hiển thị dấu `+`/`-` cùng bốn chữ số tốc độ Encoder (kẹp cực đại ở 9999).
+- **Dòng 0, địa chỉ DDRAM `0x80`:** `M:POT D:FWD 075%`. Chế độ là `POT` hoặc `BTN`, trạng thái là `FWD`, `REV`, `STP` hoặc `FLT` (ưu tiên `FLT` khi `state->fault = 1`), và `duty_pct` có ba chữ số đệm số 0.
+- **Dòng 1, địa chỉ DDRAM `0xC0`:** `SPD: +0125 RPM  `. Dòng này hiển thị dấu `+` hoặc `-` cùng bốn chữ số tốc độ Encoder, kẹp cực đại ở 9999.
 
-Nhằm giảm tải cho bus I2C và loại bỏ hiện tượng nhấp nháy màn hình, `lcd_i2c_update()` lưu hai mảng bộ đệm tĩnh `prev0[16]` và `prev1[16]` (cơ chế diff-skip). Nếu toàn bộ 32 ký tự không đổi so với khung hình trước đó, hàm lập tức trả về mà không phát bất kỳ giao dịch I2C nào. Nhờ vậy, khi động cơ giữ tốc độ ổn định, thời gian CPU dành cho tác vụ LCD gần như bằng không. Khi khung hình thay đổi, một lượt vẽ lại toàn bộ 2 dòng (2 B lệnh địa chỉ + 32 B dữ liệu = 34 B dữ liệu LCD, mỗi giá trị 8-bit cần 4 lần gọi `pcf_write()` để tạo cạnh xuống `E`) phát tổng cộng 136 giao dịch I2C (~27 ms ở tốc độ 100 kHz); nếu có lỗi truyền giữa chừng, hàm thoát sớm mà không cập nhật `prev0`/`prev1`, đảm bảo hệ thống tự thử vẽ lại ở chu kỳ 200 ms kế tiếp.
+Để giảm tải cho bus I2C và tránh nhấp nháy, `lcd_i2c_update()` lưu hai bộ đệm tĩnh `prev0[16]` và `prev1[16]` theo cơ chế diff-skip. Nếu cả 32 ký tự không đổi so với khung trước, hàm trả về ngay mà không phát giao dịch I2C nào. Khi động cơ giữ tốc độ ổn định, thời gian CPU dành cho LCD vì vậy gần bằng không. Một lượt vẽ lại đầy đủ gồm 2 byte lệnh địa chỉ và 32 byte ký tự, tức 34 byte. Mỗi byte cần 4 lần gọi `pcf_write()` để tạo cạnh xuống của `E`, nên tổng cộng là 136 giao dịch I2C, khoảng 27 ms ở 100 kHz. Nếu lỗi truyền xảy ra giữa chừng, hàm thoát sớm mà không cập nhật `prev0`, `prev1`, và lần vẽ lại sau được thử ở chu kỳ 200 ms kế tiếp.
 
 ### 3.4.5 Mô-đun giao diện dòng lệnh UART CLI (`uart_cli.cpp`)
 
-Khối USART được cấu hình ở tốc độ 9600 bps, khung 8N1 với `UBRRH = 0` (`URSEL = 0`), `UBRRL = 51` (`U2X = 0`), `UCSRB = (1 << RXEN) | (1 << TXEN)` và `UCSRC = (1 << URSEL) | (1 << UCSZ1) | (1 << UCSZ0)` [1]. Tốc độ baud thực tế đạt $8\,000\,000 / (16 \times 52) \approx 9615,38\text{ bps}$, sai số chỉ +0,16%, nằm xa trong biên dung sai cho phép của giao tiếp nối tiếp bất đồng bộ. Việc tách biệt truy cập `UBRRH` và `UCSRC` thông qua bit `URSEL` là chi tiết đặc thù bắt buộc trên `ATmega8` vì hai thanh ghi này dùng chung địa chỉ I/O [1].
+USART chạy ở 9600 bps, khung 8N1 [1]. Cấu hình gồm `UBRRH = 0` khi `URSEL = 0`, `UBRRL = 51`, `U2X = 0`, `UCSRB = (1 << RXEN) | (1 << TXEN)` và `UCSRC = (1 << URSEL) | (1 << UCSZ1) | (1 << UCSZ0)`. Theo (2.7) với $f_{\text{CPU}} = 8\text{ MHz}$, `UBRR = 51` cho tốc độ thực khoảng 9615 bps, lệch +0,16 % so với 9600 bps và nằm trong dung sai của truyền thông bất đồng bộ. Trên `ATmega8`, `UBRRH` và `UCSRC` dùng chung địa chỉ I/O nên phải phân biệt bằng bit `URSEL` [1].
 
-Hàm `uart_poll_cmd()` nhận ký tự theo cơ chế không chặn (kiểm tra cờ `RXC` trong `UCSRA`), gom vào bộ đệm dòng `s_line[UART_LINE_MAX]` có kích thước 24 B (tối đa 23 ký tự nội dung + `'\0'`). Nếu dòng lệnh dài quá biên, cờ `s_line_overflow` được dựng lên và toàn bộ dòng bị hủy cho đến khi gặp ký tự kết thúc `\r` hoặc `\n`, tránh thực thi nhầm lệnh bị cắt cụt. Bộ phân tích `uart_parse_line()` bỏ qua khoảng trắng đầu dòng, chuẩn hóa chữ hoa/chữ thường và hỗ trợ đầy đủ 8 lệnh CLI trình bày trong Bảng 3.3.
+Hàm `uart_poll_cmd()` nhận ký tự không chặn bằng cờ `RXC` và gom vào bộ đệm `s_line[UART_LINE_MAX]` dài 24 B, gồm tối đa 23 ký tự nội dung và một ký tự kết thúc chuỗi. Dòng quá dài dựng cờ `s_line_overflow` và bị hủy đến khi gặp ký tự xuống dòng, để không thực thi lệnh bị cắt cụt. Hàm `uart_parse_line()` bỏ khoảng trắng đầu dòng, không phân biệt chữ hoa thường và nhận tám lệnh ở Bảng 3.4.
 
-*Bảng 3.3: Tập lệnh giao diện dòng lệnh UART CLI (9600 bps, 8N1, không phân biệt hoa/thường)*
+*Bảng 3.4: Tập lệnh giao diện dòng lệnh UART CLI (9600 bps, 8N1, không phân biệt hoa/thường)*
 
 | STT | Lệnh | Mã `UartCmdType` | Tham số | Hành vi thực thi trong `main.cpp` |
 | :---: | :--- | :--- | :--- | :--- |
@@ -677,17 +739,17 @@ Hàm `uart_poll_cmd()` nhận ký tự theo cơ chế không chặn (kiểm tra 
 | 7 | `C` | `CMD_CLEAR_FAULT` | — | Chỉ xóa `state.fault = 0` và in `FAULT CLEARED` khi chân `~FAULT` đã trở về mức logic cao. |
 | 8 | `H` / `?` | `CMD_HELP` | — | In bảng hướng dẫn sử dụng lệnh đọc từ bộ nhớ Flash (`s_help` lưu bằng `PROGMEM`). |
 
-Toàn bộ văn bản trợ giúp (`s_help`, 227 B) và nhãn trường của dòng log trạng thái (`MODE=`, `DIR=`, `PWM=`, `RPM=`, `FLT=`, khoảng 50 B) đều đặt trong Flash bằng `PROGMEM`/`PSTR` rồi xuất qua `pgm_read_byte()`, giúp tiết kiệm gần 280 B SRAM (trên tổng số 1024 B của `ATmega8L-8P`). Bản tin log định kỳ có dạng `MODE=POT DIR=STP PWM=0% RPM=0 FLT=0\r\n`, thuận tiện cho việc theo dõi trực quan trên Serial Monitor lẫn phân tích tự động bằng script trên máy tính. Về mặt định thời, hàm truyền `uart_tx_byte()` hiện dùng vòng lặp chờ bit `UDRE`: ở 9600 bps mỗi ký tự tốn khoảng 1,04 ms, nên một dòng log dài 37–43 B sẽ chiếm thời gian chờ CPU khoảng 39–45 ms. Khoảng thời gian này vẫn nhỏ hơn chu kỳ `ENCODER_SAMPLE_MS` = 200 ms và `UART_LOG_INTERVAL_MS` = 500 ms, nhưng nếu trùng thời điểm vẽ lại LCD (~27 ms) ở bội chung 1000 ms thì tổng thời gian xử lý một vòng `loop()` có thể chạm 66–72 ms và làm trễ nhẹ một nhịp ramp 50 ms; khi cần ưu tiên tối đa chu kỳ đáp ứng, người dùng có thể tạm tắt log bằng lệnh `L`.
+Văn bản trợ giúp `s_help` dài 227 B và các nhãn của dòng log (`MODE=`, `DIR=`, `PWM=`, `RPM=`, `FLT=`, khoảng 50 B) nằm trong Flash bằng `PROGMEM`/`PSTR` và được đọc qua `pgm_read_byte()`. Cách này tiết kiệm gần 280 B SRAM trên tổng 1024 B. Bản tin log có dạng `MODE=POT DIR=STP PWM=0% RPM=0 FLT=0` và kết thúc bằng ký tự xuống dòng, thuận tiện cho theo dõi trên Serial Monitor và phân tích bằng script. Hàm `uart_tx_byte()` chờ cờ `UDRE` nên chiếm CPU trong lúc truyền, và ảnh hưởng của việc này lên định thời được phân tích ở mục 3.4.6.
 
 ### 3.4.6 Lập lịch tác vụ `millis()` và tổng hợp cấu hình hệ thống
 
-Vòng lặp `loop()` điều phối bốn tác vụ chu kỳ bằng phép so sánh không dấu `now - t_task >= PERIOD` và cập nhật mốc thời gian theo kiểu cộng dồn (`t_task += PERIOD`) thay vì gán `t_task = now`. Kỹ thuật này mang lại hai lợi ích: xử lý an toàn trường hợp biến `millis()` 32-bit tràn vòng sau khoảng 49,7 ngày, đồng thời hạn chế sai số trôi pha tích lũy giữa các cửa sổ đo `ENCODER_SAMPLE_MS` và nhịp `RAMP_INTERVAL_MS`. Thời gian tăng tốc danh định từ 0% lên 100% (hoặc giảm từ 100% về 0%) được xác định bởi công thức (3.8):
+Vòng `loop()` điều phối bốn tác vụ chu kỳ bằng phép so sánh không dấu `now - t_task >= PERIOD`. Mốc thời gian được cập nhật kiểu cộng dồn `t_task += PERIOD` thay vì `t_task = now`. Phép trừ không dấu xử lý đúng khi `millis()` 32-bit tràn sau khoảng 49,7 ngày. Cộng dồn mốc hạn chế sai số trôi pha giữa cửa sổ đo `ENCODER_SAMPLE_MS` và nhịp `RAMP_INTERVAL_MS`. Thời gian tăng tốc danh định từ 0 % lên 100 % cho bởi (3.5):
 
-$$t_{\text{ramp}} = \frac{100}{\Delta D} \times T_{\text{ramp}} = \frac{100}{2} \times 50\text{ ms} = 2500\text{ ms} = 2,5\text{ s} \tag{3.8}$$
+$$t_{\text{ramp}} = \frac{100}{\Delta D} \times T_{\text{ramp}} = \frac{100}{2} \times 50\text{ ms} = 2500\text{ ms} = 2,5\text{ s} \tag{3.5}$$
 
-Tổng hợp chu kỳ định thời các tác vụ và các hằng số cấu hình chính trích từ `firmware/include/config.h` được liệt kê trong Bảng 3.4.
+Bảng 3.5 tổng hợp chu kỳ các tác vụ và hằng số cấu hình chính trong `firmware/include/config.h`, cùng hằng số cục bộ `POT_DEADBAND_PCT`.
 
-*Bảng 3.4: Bảng định thời các tác vụ `millis()` và ánh xạ cấu hình firmware (`firmware/include/config.h`)*
+*Bảng 3.5: Định thời `millis()` và cấu hình firmware (`firmware/include/config.h`)*
 
 | Nhóm cấu hình | Hằng số / Tác vụ | Giá trị | Đơn vị | Chức năng / Ảnh hưởng vận hành |
 | :--- | :--- | :---: | :---: | :--- |
@@ -695,28 +757,35 @@ Tổng hợp chu kỳ định thời các tác vụ và các hằng số cấu h
 | Tác vụ định thời | `ENCODER_SAMPLE_MS` (`t_rpm`) | 200 | ms | Đọc nguyên tử `enc_ticks`, tính `state.rpm` nguyên (`int32_t`) |
 | Tác vụ định thời | `LCD_REFRESH_MS` (`t_lcd`) | 200 | ms | Định dạng 2×16 ký tự và gửi qua I2C khi khung hình thay đổi (diff-skip) |
 | Tác vụ định thời | `UART_LOG_INTERVAL_MS` (`t_log`) | 500 | ms | Xuất dòng log trạng thái khi `state.log_enabled = 1` |
-| Tham số điều khiển | `RAMP_STEP_PCT` | 2 | % | Bước thay đổi PWM mỗi 50 ms (0–100% trong 2,5 s) |
-| Tham số điều khiển | `POT_SMOOTH_SHIFT` | 2 | — | Dịch bit lọc EMA ($\alpha = 1/4 = 0,25$); `POT_DEADBAND_PCT` = 2% |
-| Tham số nút nhấn | `BTN_DEBOUNCE_MS` | 30 | ms | Ngưỡng chống dội mức ổn định cho `FWD`, `STOP`, `BACK` |
-| Tham số nút nhấn | `BTN_STOP_HOLD_MS` | 1500 | ms | Thời gian giữ nút `STOP` để đổi chế độ `MODE_POT` ↔ `MODE_BTN` |
+| Tham số điều khiển | `RAMP_STEP_PCT` | 2 | % | Bước thay đổi PWM mỗi 50 ms (0–100 % trong 2,5 s) |
+| Tham số điều khiển | `POT_SMOOTH_SHIFT` | 2 | — | Dịch bit lọc EMA, $\alpha = 1/4 = 0,25$ |
+| Hằng số cục bộ | `POT_DEADBAND_PCT` (`motor_control.cpp`, dòng 5) | 2 | % | Vùng chết của chiết áp; không nằm trong `config.h` |
+| Tham số nút nhấn | `BTN_DEBOUNCE_MS` | 30 | ms | Ngưỡng chống dội mức ổn định cho `Run_Forward`, `Stop`, `Run_Backward` |
+| Tham số nút nhấn | `BTN_STOP_HOLD_MS` | 1500 | ms | Thời gian giữ nút `Stop` để đổi chế độ `MODE_POT` ↔ `MODE_BTN` |
 | Tham số Encoder | `ENCODER_PPR` / `ENCODER_INVERT_DIR` | 330 / 0 | xung/vòng / — | Giá trị mặc định cần hiệu chỉnh theo động cơ thực; đảo dấu RPM khi đặt 1 |
 | Thông số phần cứng | `F_CPU_HZ` / `LCD_I2C_ADDR` / `UART_BAUD` | 8 000 000 / `0x20` / 9600 | Hz / — / bps | Xung nhịp MCU, địa chỉ 7-bit `PCF8574T` và tốc độ truyền UART |
 
-Các hằng số trong Bảng 3.4 được tập trung hoàn toàn trong một tệp `config.h` duy nhất, nên khi thay thế động cơ có số xung Encoder khác 330 xung/vòng, đảo cực đấu nối kênh A/B hoặc cần thay đổi độ dốc tăng tốc (`t_ramp`), người vận hành chỉ cần chỉnh sửa tại `config.h` và biên dịch lại mà không phải can thiệp vào logic của các mô-đun ngoại vi.
+Các hằng số trong `config.h` nằm tập trung trong một tệp. Khi thay động cơ có số xung Encoder khác 330 xung/vòng, đảo cực kênh A/B hoặc đổi độ dốc tăng tốc `t_ramp`, người vận hành chỉ cần sửa `config.h` và biên dịch lại. Ngoại lệ duy nhất là `POT_DEADBAND_PCT`, nằm trong `motor_control.cpp`.
+
+**Ghép định thời giữa log UART, LCD và giám sát `~FAULT`:** Hàm `uart_tx_byte()` chờ cờ `UDRE` nên chặn CPU trong lúc truyền. Ở 9600 bps mỗi ký tự mất khoảng 1,04 ms, nên một dòng log dài 37–43 B chiếm khoảng 39–45 ms. Khi nội dung thay đổi, `lcd_i2c_update()` tốn thêm khoảng 27 ms. Tại bội chung 1000 ms của chu kỳ 200 ms và 500 ms, hai việc có thể trùng nhau. Khi đó một vòng `loop()` bị chặn tối đa khoảng 66–72 ms và một nhịp ramp 50 ms bị trễ.
+
+Trong thời gian bị chặn, `PD4` không được thăm dò. `DRV8872DDA` tự thử lại sau lỗi `OCP` với $t_{\text{RETRY}} \approx 3\text{ ms}$ [2], ngắn hơn nhiều so với 66–72 ms. Vì vậy thăm dò `PD4` trong `loop()` bắt chắc các lỗi kéo dài như `UVLO`, `TSD` hoặc kẹt trục liên tục, do nguyên nhân lỗi còn tồn tại khi vòng lặp quay lại. Tuy nhiên, một xung `OCP` thoáng qua cỡ 3 ms có thể bị bỏ sót nếu rơi đúng vào khung truyền UART hoặc vẽ LCD. Đây là hạn chế của phiên bản hiện tại. Người vận hành có thể tắt log bằng lệnh `L` khi cần ưu tiên đáp ứng, và hướng cải thiện là truyền UART theo ngắt hoặc chia nhỏ việc ghi UART và LCD qua nhiều vòng lặp.
 
 ---
 
-# CHƯƠNG 4: TRIỂN KHAI, KIỂM THỬ VÀ ĐÁNH GIÁ KẾT QUẢ
+# CHƯƠNG 4: KẾT QUẢ THIẾT KẾ, KIỂM TRA TRÊN MÁY VÀ KẾ HOẠCH ĐO KIỂM
 
-Chương này tách bạch hai nhóm thông tin để đảm bảo tính trung thực kỹ thuật: (i) các kết quả đã kiểm chứng trực tiếp từ cấu hình dự án, quá trình biên dịch firmware và kiểm tra tĩnh mã nguồn; (ii) các kịch bản kiểm thử và khung bảng đo thực nghiệm đang chờ thực hiện trên phần cứng đã hàn lắp. Toàn bộ giá trị đo lường chưa thực hiện được gắn thẻ `[cần số liệu: ...]` và tuyệt đối không nội suy hay ước lượng thay cho kết quả đo thực tế.
+Chương này trình bày kết quả biên dịch firmware, bộ 11 ca kiểm thử `TC01`–`TC11` và kế hoạch đo kiểm trên bo mạch đã hàn lắp. Số liệu biên dịch và kiểm tra tĩnh mã nguồn đã được xác nhận trực tiếp. Các phép đo trên phần cứng chưa thực hiện, nên kịch bản kiểm thử, phiếu ghi số liệu ở Phụ lục C và ba hình thực nghiệm được trình bày dưới dạng kế hoạch. Cuối chương là phân tích sai số lý thuyết và các hạn chế kỹ thuật của phiên bản hiện tại.
 
 ---
 
 ## 4.1 Môi trường xây dựng và kết quả biên dịch phần mềm
 
-Phần mềm điều khiển (firmware) của hệ thống được xây dựng bằng hệ sinh thái PlatformIO (`platform = atmelavr`, `framework = arduino`) kết hợp lõi `MiniCore` (`board = ATmega8`, `board_build.variant = standard`) theo tệp cấu hình `firmware/platformio.ini`. Vi điều khiển ATmega8L-8P được thiết lập chạy ở xung nhịp ngoài $f_{\text{CPU}} = 8\text{ MHz}$ (`board_build.f_cpu = 8000000L`), phù hợp với thạch anh `Y1` ($8\text{ MHz}$) trên mạch in (PCB) và giới hạn điện áp – tần số của biến thể `L` [1]. Việc nạp chương trình thực hiện thông qua `avrdude` với giao thức `stk500v1`, tốc độ truyền `19200 bps` qua cổng nối tiếp `COM15` (cờ lệnh `-patmega8 -cstk500v1 -P$UPLOAD_PORT -b19200`). Về phía phần cứng, thiết kế PCB hai lớp kích thước 85,00 mm × 85,68 mm gồm 44 dấu chân linh kiện (footprints), 415 đường mạch (tracks) và 64 lỗ xuyên (vias) đã được xuất thành gói sản xuất Gerber tại `hardware/HuyThuan_Gerber/HuyThuan.zip`.
+Firmware được xây dựng bằng PlatformIO với `platform = atmelavr`, `framework = arduino` và lõi `MiniCore` (`board = ATmega8`) theo tệp `firmware/platformio.ini`. Vi điều khiển ATmega8L-8P chạy ở $f_{\text{CPU}} = 8\text{ MHz}$ (`board_build.f_cpu = 8000000L`), khớp với thạch anh `Y1` trên mạch in và giới hạn tần số của biến thể `L` [1]. Chương trình được nạp bằng `avrdude` theo giao thức `stk500v1`, tốc độ `19200 bps` qua cổng `COM15` (`-patmega8 -cstk500v1 -P$UPLOAD_PORT -b19200`).
 
-Quá trình biên dịch được thực hiện bằng lệnh `pio.exe run -d firmware` và kết thúc với trạng thái `SUCCESS` (mã thoát `0`). Bảng 4.1 tổng hợp mức sử dụng tài nguyên bộ nhớ và các chỉ tiêu kiểm tra tĩnh mã nguồn trên ATmega8L-8P.
+Về phần cứng, mạch in hai lớp có kích thước 85,00 mm × 85,68 mm, gồm 44 dấu chân linh kiện, 415 đoạn mạch (0,4 / 1,0 / 2,0 mm) và 64 lỗ xuyên. Gói sản xuất Gerber nằm tại `hardware/HuyThuan_Gerber/HuyThuan.zip`.
+
+Lệnh `pio.exe run -d firmware` kết thúc với trạng thái `SUCCESS` (mã thoát `0`). Bảng 4.1 tổng hợp mức dùng bộ nhớ và các chỉ tiêu kiểm tra tĩnh mã nguồn.
 
 *Bảng 4.1: Kết quả biên dịch firmware và kiểm tra tài nguyên trên ATmega8L-8P*
 
@@ -725,157 +794,107 @@ Quá trình biên dịch được thực hiện bằng lệnh `pio.exe run -d fi
 | Bộ nhớ Flash ứng dụng | 4068 B | 7680 B *(sau bootloader MiniCore)* | 53,0% | Còn trống 3612 B (47,0%) |
 | Bộ nhớ SRAM tĩnh | 156 B | 1024 B | 15,2% | Còn trống 868 B (84,8%) |
 | Trạng thái biên dịch | `SUCCESS` (exit code `0`) | — | — | Không có lỗi biên dịch hoặc liên kết |
-| Số cảnh báo trình biên dịch | 0 | 0 (mục tiêu) | — | Sạch cảnh báo (`zero warnings`) |
+| Số cảnh báo trình biên dịch | 0 | 0 (mục tiêu) | — | Sạch cảnh báo |
 | Kiểm tra token `String` | Không phát hiện | Cấm sử dụng | — | Tránh phân mảnh heap trên 1024 B SRAM |
 | Kiểm tra kiểu `float`, `double` | Không phát hiện | Cấm sử dụng | — | Toàn bộ tính toán dùng số nguyên |
-| Kiểm tra thư viện `<Wire.h>` | Không phát hiện | Cấm sử dụng | — | Tự triển khai TWI mức thanh ghi kèm timeout |
+| Kiểm tra thư viện `<Wire.h>` | Không phát hiện | Cấm sử dụng | — | Tự triển khai TWI mức thanh ghi kèm giới hạn vòng chờ |
 
-Mức chiếm dụng 53,0% Flash và 15,2% SRAM cho thấy hướng thiết kế trình điều khiển mức thanh ghi (register-level driver), kết hợp lưu chuỗi hằng trong Flash (`PROGMEM`/`PSTR`) và lọc số nguyên bằng phép dịch bit, mang lại hiệu quả rõ rệt về tài nguyên. Để trực quan hóa phần dung lượng đã sử dụng so với khoảng dư còn lại, Hình 4.1 minh họa phân bổ bộ nhớ Flash và SRAM của bản firmware sau biên dịch.
+Mức dùng 53,0% Flash và 15,2% SRAM cho thấy hiệu quả của hướng thiết kế trình điều khiển mức thanh ghi. Chuỗi hằng được lưu trong Flash (`PROGMEM`/`PSTR`) và bộ lọc dùng phép dịch bit trên số nguyên. Hình 4.1 minh họa phần đã dùng và phần còn trống của Flash và SRAM.
 
 ![Biểu đồ phân bổ tài nguyên bộ nhớ Flash và SRAM trên ATmega8L-8P](figures/fig_04_memory_usage.png)
 
-*Hình 4.1: Biểu đồ phân bổ tài nguyên bộ nhớ Flash và SRAM trên ATmega8L-8P (dữ liệu từ kết quả biên dịch PlatformIO/MiniCore).*
+*Hình 4.1: Biểu đồ phân bổ tài nguyên bộ nhớ Flash và SRAM trên ATmega8L-8P.*
 
-Từ Hình 4.1, phần bộ nhớ còn trống đạt 3612 B Flash và 868 B SRAM. Dư địa SRAM lớn giúp bảo đảm an toàn cho ngăn xếp (stack) khi xảy ra ngắt ngoài `INT0` lồng trong lúc vòng lặp `loop()` xử lý giao tiếp TWI hoặc phân tích chuỗi lệnh UART, đồng thời chừa đủ không gian để mở rộng thêm bộ điều khiển vòng kín PID và chức năng lưu tham số vào EEPROM nội 512 B [1].
+Theo Hình 4.1, còn trống 3612 B Flash và 868 B SRAM. Dư địa SRAM giữ an toàn cho ngăn xếp khi ngắt `INT0` xảy ra giữa lúc `loop()` xử lý TWI hoặc phân tích lệnh UART. Phần còn trống đủ chỗ cho bộ điều khiển vòng kín PID và lưu tham số vào EEPROM nội 512 B [1].
 
 ---
 
 ## 4.2 Kịch bản kiểm thử các phân hệ
 
-Do bo mạch thực tế chưa được đo đạc và ghi nhận số liệu, đề tài thiết lập bộ 11 ca kiểm thử chức năng có mã từ `TC01` đến `TC11` nhằm kiểm chứng tuần tự từng phân hệ từ tầng nguồn đến giao tiếp và bảo vệ lỗi. Quy trình kiểm thử yêu cầu tách rời tải động cơ ở bước đầu (`TC01`), sau đó mới kiểm tra dạng sóng điều khiển, logic trạng thái, đo phản hồi và tình huống sự cố. Bảng 4.2 liệt kê đầy đủ mục tiêu, thao tác, tiêu chí đạt và ô ghi nhận kết quả thực nghiệm cho từng ca kiểm thử.
+Đề tài xây dựng 11 ca kiểm thử `TC01`–`TC11` để kiểm tra lần lượt từng phân hệ, từ tầng nguồn đến giao tiếp và bảo vệ lỗi. Ca `TC01` thực hiện khi chưa lắp tải động cơ. Các ca sau kiểm tra dạng sóng điều khiển, logic trạng thái, phép đo tốc độ và tình huống sự cố. Bảng 4.2 nêu thao tác, tiêu chí đạt và đại lượng cần ghi cho từng ca.
 
-*Bảng 4.2: Kịch bản kiểm thử chức năng các phân hệ phần cứng và phần mềm*
+*Bảng 4.2: Kịch bản kiểm thử chức năng 11 ca TC01–TC11*
 
-| Mã TC | Phân hệ / Hạng mục | Thao tác thực hiện và điều kiện kiểm tra | Tiêu chí đạt (PASS) | Kết quả thực nghiệm |
+| Mã TC | Phân hệ / Hạng mục | Thao tác thực hiện và điều kiện kiểm tra | Tiêu chí đạt (PASS) | Số liệu cần ghi |
 | :---: | :--- | :--- | :--- | :--- |
-| **TC01** | Khối nguồn và ổn áp `+5 V` | Chưa lắp tải động cơ; cấp nguồn DC vào domino `J4` đúng cực tính `[cần số liệu: điện áp nguồn cấp V_in, V]`; đo điện áp sau diode `D5` và đầu ra `U2` (`LM7805`) bằng đồng hồ vạn năng. | Điện áp nhánh logic ổn định trong dải 4,8–5,2 V [5], [6]; không nóng bất thường, không sụt áp khi nạp code qua `J5`. | `[cần số liệu: V_in, V_out 5 V thực tế và PASS/FAIL]` |
-| **TC02** | Trạng thái khởi động mặc định | Bật nguồn với biến trở `RV1` ở vị trí bất kỳ (> 0%); quan sát LCD `DS1` và bản tin đầu tiên trên cổng UART (9600 bps, 8N1). | Hệ thống ở `MODE_POT`, `pot_dir = DIR_STOP` (`DIR=STP`, `PWM=0%`), `log_enabled = 1`; xuất menu trợ giúp UART; động cơ không tự quay. | `[cần số liệu: log khởi động thực tế và PASS/FAIL]` |
-| **TC03** | Điều chế PWM thuận/ngược và tăng/giảm tốc mượt | Tại `MODE_BTN`, gửi `V 100`, chờ ổn định rồi gửi `V -100` và `S`; đo đồng thời chân `PB1` (`OC1A`) và `PB2` (`OC1B`) bằng dao động ký. | Tần số PWM đạt xấp xỉ 31,25 kHz; chỉ một kênh phát PWM tương ứng chiều quay, kênh còn lại mức thấp; thời gian tăng 0–100% khoảng 2,5 s (bước 2% mỗi 50 ms); lệnh `S` đưa cả hai ngõ về thả trôi (coast). | `[cần số liệu: tần số PWM, thời gian ramp đo thực tế và PASS/FAIL]` |
-| **TC04** | Chuyển chế độ bằng giữ nút `STOP` và lệnh `M` | Đang cho động cơ quay ở `MODE_POT` tại một mức chu kỳ nhiệm vụ cố định; nhấn giữ nút `Stop1` (`PD6`) đủ 1500 ms (hoặc gửi UART `M`); lặp lại thao tác để quay về chế độ cũ. | Chế độ đổi qua lại giữa `MODE_POT` và `MODE_BTN`, xuất sự kiện `MODE BTN` hoặc `MODE POT` trên UART; giá trị `out` được bảo toàn (bumpless transfer), động cơ không bị giật về 0%. | `[cần số liệu: thời gian giữ nút kích hoạt, độ ổn định tốc độ khi chuyển và PASS/FAIL]` |
-| **TC05** | Điều khiển tốc độ bằng lệnh UART `V <n>` | Đang ở `MODE_POT`; lần lượt gửi `V 30`, `V 80`, `V -50`, `V 120` (vượt ngưỡng) và `V abc` (sai cú pháp) qua giao diện dòng lệnh UART. | Lệnh `V <n>` hợp lệ tự động chuyển hệ thống sang `MODE_BTN`; `V 120` được kẹp giới hạn về `100%`; `V abc` bị bỏ qua không gây thay đổi trạng thái hay treo chương trình. | `[cần số liệu: phản hồi UART từng lệnh và PASS/FAIL]` |
-| **TC06** | Đo tốc độ bộ mã hóa vòng quay (Encoder) và đổi dấu | Cho động cơ quay ổn định chiều thuận rồi đổi chiều ngược ở cùng mức PWM; so sánh trị số và dấu `RPM` hiển thị trên LCD/UART với đồng hồ đo tốc độ tham chiếu (tachometer). | Trị số tốc độ ổn định theo cửa sổ 200 ms; chiều thuận và ngược cho hai dấu trái ngược nhau; nếu ngược quy ước dấu, đổi `ENCODER_INVERT_DIR = 1` sẽ đảo đúng dấu. | `[cần số liệu: RPM hiển thị so với chuẩn hai chiều và PASS/FAIL]` |
-| **TC07** | Hiển thị LCD 16×2 I2C không nhấp nháy | Giữ nguyên chế độ, chiều quay và mức PWM ổn định trong 30 s; quan sát màn hình `WC1602A` (`0x20`) và đo xung trên đường `SCL`/`SDA` (nếu có dao động ký). | Hiển thị đúng hai dòng `M:... D:... ...%` và `SPD: ±.... RPM`; màn hình không nhấp nháy nhờ cơ chế đối chiếu khung nhớ đệm (`prev0`/`prev1`) chỉ ghi I2C khi nội dung đổi. | `[cần số liệu: nhận xét hiển thị, lưu lượng SCL thực tế và PASS/FAIL]` |
-| **TC08** | Xuất telemetry định kỳ UART 500 ms | Mở Serial Terminal 9600 bps, 8N1 trong 10 s; sau đó gửi lệnh `L` để tắt log, chờ 5 s, rồi gửi `L` lần nữa để bật lại. | Xuất đều đặn mỗi 500 ms dòng `MODE=... DIR=... PWM=...% RPM=... FLT=...`; lệnh `L` bật/tắt đúng mà không ảnh hưởng vòng điều khiển PWM. | `[cần số liệu: khoảng thời gian giữa các bản tin đo thực tế và PASS/FAIL]` |
-| **TC09** | Bảo vệ lỗi phần cứng `~FAULT` và phục hồi | Giả lập kéo chân `~FAULT` (`PD4`) xuống mức thấp (hoặc kích hoạt điều kiện sụt áp `UVLO` của DRV8872DDA [2]); thử gửi lệnh `F`, `V 50` và lệnh xóa lỗi `C` khi `~FAULT` còn thấp; sau đó nhả `~FAULT` về mức cao và gửi `C` hoặc nhấn ngắn `STOP`. | Khi `~FAULT` mức thấp: động cơ ngắt tức thì (`out = 0`), chốt `FLT=1`, LCD hiển thị `D:FLT`, từ chối `F`/`V 50` bằng thông báo `IGNORED`, không xóa lỗi khi chân còn thấp; chỉ phục hồi (`FAULT CLEARED`) khi `~FAULT` đã trở về mức cao và nhận `C` hoặc nhấn ngắn `STOP`. | `[cần số liệu: thời gian đáp ứng ngắt lỗi, log phục hồi và PASS/FAIL]` |
-| **TC10** | Khả năng chống treo khi ngắt kết nối LCD I2C | Khi hệ thống đang chạy, rút kết nối module LCD/PCF8574T hoặc chập nhẹ đường truyền I2C rồi bấm các nút nhấn và gửi lệnh UART `S`, `V 40`. | Vòng lặp `loop()` không bị treo nhờ cơ chế thoát chờ `TWI_TIMEOUT_LOOPS = 2000`; điều khiển động cơ, đọc nút nhấn và truyền thông UART vẫn phản hồi bình thường. | `[cần số liệu: trạng thái phản hồi UART/động cơ khi rút LCD và PASS/FAIL]` |
-| **TC11** | Xử lý xung đột nút nhấn và nhấn/giữ tăng giảm tốc trong `MODE_BTN` | Tại `MODE_BTN`, nhấn đồng thời cả hai nút `Run_Forward1` (`PD7`) và `Run_Backward1` (`PD5`); sau đó lần lượt nhấn ngắn và nhấn giữ riêng từng nút `FWD` hoặc `BACK` để tăng/giảm tốc độ. | Khi nhấn đồng thời `FWD + BACK`, hai lệnh triệt tiêu nhau (không thay đổi mục tiêu tốc độ); khi nhấn ngắn hoặc nhấn giữ từng nút, mục tiêu `btn_target` thay đổi theo từng bước `RAMP_STEP_PCT = 2%` mỗi 50 ms và kẹp trong dải `-100%..+100%`. | `[cần số liệu: đáp ứng PWM/log UART khi thao tác nút và PASS/FAIL]` |
+| **TC01** | Khối nguồn và ổn áp `+5 V` | Chưa lắp tải động cơ. Cấp nguồn DC vào domino `J4` đúng cực tính. Đo điện áp sau diode `D5` và đầu ra `U2` (`LM7805`) bằng đồng hồ vạn năng. | Điện áp nhánh logic nằm trong dải 4,8–5,2 V [5], [6]; `U2` không nóng bất thường. | $V_{in}$, $V_{out}$ thực tế, độ gợn nếu có dao động ký |
+| **TC02** | Trạng thái khởi động mặc định | Bật nguồn với biến trở `RV1` ở vị trí lớn hơn 0%. Quan sát LCD `DS1` và bản tin đầu tiên trên UART (9600 bps, 8N1). | Hệ thống ở `MODE_POT`, `pot_dir = DIR_STOP` (`DIR=STP`, `PWM=0%`), `log_enabled = 1`; in menu trợ giúp; động cơ không tự quay. | Log khởi động và ảnh LCD |
+| **TC03** | PWM thuận/ngược và tăng/giảm tốc mượt | Tại `MODE_BTN`, gửi `V 100`, chờ ổn định, gửi `V -100` rồi gửi `S`. Đo đồng thời `PB1` (`OC1A`) và `PB2` (`OC1B`) bằng dao động ký. | Tần số PWM xấp xỉ 31,25 kHz theo (2.2). Chỉ một kênh phát xung theo chiều quay, kênh kia ở mức thấp. Thời gian tăng 0–100% khoảng 2,5 s theo (3.5). Lệnh `S` đưa cả hai ngõ về thả trôi. | Tần số PWM, thời gian ramp đo được |
+| **TC04** | Chuyển chế độ bằng giữ nút `Stop` và lệnh `M` | Cho động cơ quay ở `MODE_POT` tại mức nhiệm vụ cố định. Giữ nút `Stop` (`PD6`) đủ 1500 ms hoặc gửi `M`. Lặp lại để quay về chế độ cũ. | Chế độ đổi qua lại `MODE_POT` ↔ `MODE_BTN`, UART in `MODE BTN` hoặc `MODE POT`. Giá trị `out` được giữ nguyên (bumpless transfer), động cơ không giật về 0%. | Thời gian giữ nút kích hoạt, tốc độ trước và sau khi chuyển |
+| **TC05** | Điều khiển tốc độ bằng lệnh UART `V <n>` | Ở `MODE_POT`, lần lượt gửi `V 30`, `V 80`, `V -50`, `V 120` và `V abc`. | Lệnh hợp lệ chuyển hệ thống sang `MODE_BTN`. `V 120` bị kẹp về 100%. `V abc` bị bỏ qua, không đổi trạng thái hay treo chương trình. | Phản hồi UART của từng lệnh |
+| **TC06** | Đo tốc độ Encoder và đổi dấu | Cho động cơ quay ổn định chiều thuận, rồi đổi sang chiều ngược ở cùng mức PWM. So `RPM` trên LCD/UART với tốc kế tham chiếu. | `RPM` ổn định theo cửa sổ 200 ms; hai chiều cho hai dấu trái ngược. Nếu dấu bị ngược, đặt `ENCODER_INVERT_DIR = 1` sẽ đảo đúng dấu. | `RPM` hiển thị và `RPM` chuẩn theo hai chiều |
+| **TC07** | Hiển thị LCD 16×2 I2C không nhấp nháy | Giữ nguyên chế độ, chiều quay và mức PWM trong 30 s. Quan sát màn hình `WC1602A` (`0x20`) và đo `SCL`/`SDA` nếu có dao động ký. | Hiển thị đúng hai dòng `M:... D:... ...%` và `SPD: ±.... RPM`. Màn hình không nhấp nháy nhờ cơ chế đối chiếu bộ đệm `prev0`/`prev1`. | Nhận xét hiển thị, lưu lượng `SCL` |
+| **TC08** | Telemetry UART định kỳ 500 ms | Mở Serial Terminal 9600 bps, 8N1 trong 10 s. Gửi `L` để tắt log, chờ 5 s, rồi gửi `L` để bật lại. | Dòng `MODE=... DIR=... PWM=...% RPM=... FLT=...` xuất đều mỗi 500 ms. Lệnh `L` bật/tắt đúng và không ảnh hưởng vòng điều khiển PWM. | Khoảng thời gian giữa các bản tin |
+| **TC09** | Bảo vệ lỗi `~FAULT` và phục hồi | Kéo `~FAULT` (`PD4`) xuống mức thấp, hoặc gây sụt áp `UVLO` trên `DRV8872DDA` [2]. Khi `~FAULT` còn thấp, gửi `F`, `V 50` và `C`. Sau đó nhả `~FAULT` lên cao rồi gửi `C` hoặc nhấn ngắn `Stop`. | `loop()` phát hiện lỗi, đặt `out = 0`, chốt `FLT=1` và LCD hiện `D:FLT`. Lệnh `F`, `V 50` bị từ chối bằng `IGNORED`. Lệnh `C` không xóa lỗi khi chân còn thấp. Chỉ khi `~FAULT` lên cao và nhận `C` hoặc nhấn ngắn `Stop` mới in `FAULT CLEARED`. | Thời gian đáp ứng lỗi, log phục hồi |
+| **TC10** | Chống treo khi ngắt kết nối LCD I2C | Khi hệ thống đang chạy, rút module LCD/`PCF8574T` hoặc chập nhẹ đường I2C. Bấm các nút và gửi `S`, `V 40`. | `loop()` không treo nhờ giới hạn `TWI_TIMEOUT_LOOPS = 2000`. Điều khiển động cơ, nút nhấn và UART vẫn phản hồi. | Phản hồi UART và động cơ khi rút LCD |
+| **TC11** | Xung đột nút nhấn và nhấn/giữ tăng giảm tốc ở `MODE_BTN` | Ở `MODE_BTN`, nhấn đồng thời `Run_Forward` (`PD7`) và `Run_Backward` (`PD5`). Sau đó nhấn ngắn và nhấn giữ riêng từng nút. | Nhấn đồng thời thì hai lệnh triệt tiêu, mục tiêu tốc độ không đổi. Nhấn từng nút thì `btn_target` đổi theo bước `RAMP_STEP_PCT = 2%` mỗi 50 ms, kẹp trong `-100%..+100%`. | Đáp ứng PWM và log UART khi thao tác nút |
+
+Chưa có ca nào trong Bảng 4.2 được đo trên bo mạch thực, nên mọi kết quả PASS/FAIL còn trống `[cần số liệu: kết quả PASS/FAIL và số liệu đo của 11 ca TC01–TC11]`.
 
 ---
 
-## 4.3 Khung kết quả đo thực nghiệm
+## 4.3 Kế hoạch đo kiểm thực nghiệm
 
-Để đánh giá định lượng đặc tính điều khiển vòng hở của hệ thống sau khi hoàn tất lắp ráp, Bảng 4.3 cung cấp khung ghi nhận quan hệ giữa chu kỳ nhiệm vụ đặt (`duty_pct`), điện áp trung bình cấp cho động cơ, tần số PWM đo được và tốc độ quay đọc từ Encoder trên cả hai chiều thuận (`FWD`) và ngược (`REV`). Tốc độ lý thuyết và tốc độ đo từ thiết bị tham chiếu chuẩn sẽ được điền trực tiếp khi có phép đo.
+Kế hoạch đo kiểm đánh giá đặc tính vòng hở của hệ thống sau khi hàn lắp, bằng hai phiếu ghi số liệu ở Phụ lục C. Bảng C.1 ghi quan hệ giữa chu kỳ nhiệm vụ đặt, điện áp trung bình trên động cơ, tần số PWM và tốc độ Encoder ở cả hai chiều. Giá trị `OCR` trong phiếu tính sẵn theo (3.3). Bảng C.2 ghi dòng nguồn, nhiệt độ `LM7805` và `DRV8872DDA` [2], [5], [6] cùng sai số tốc độ theo tải.
 
-*Bảng 4.3: Khung kết quả đo đặc tính PWM và tốc độ động cơ theo chu kỳ nhiệm vụ đặt*
+Mỗi điểm đo cần giữ ổn định ít nhất 10 phút trước khi ghi nhiệt độ vỏ linh kiện. Nguồn cấp tại `J4` cần từ khoảng 7,5 V trở lên để `U2` ổn áp đủ 5 V (mục 3.2.7), đồng thời thỏa $V_M \ge 6,5\text{ V}$ của `DRV8872DDA` [2]. Dụng cụ gồm đồng hồ vạn năng, dao động ký, tốc kế tham chiếu độc lập và cảm biến nhiệt tiếp xúc.
 
-| Chế độ / Chiều | `duty_pct` đặt (%) | `OCR` tính toán *(công thức (3.5))* | Điện áp trung bình động cơ (V) | Tần số PWM đo (kHz) | Tốc độ Encoder đo $\text{RPM}_{\text{đo}}$ (RPM) | Tốc độ tham chiếu $\text{RPM}_{\text{chuẩn}}$ (RPM) |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `STP` | 0 | 0 | `[cần số liệu: V]` | `[cần số liệu: kHz]` | `[cần số liệu: RPM]` | `[cần số liệu: RPM]` |
-| `FWD` | 20 | 51 | `[cần số liệu: V]` | `[cần số liệu: kHz]` | `[cần số liệu: RPM]` | `[cần số liệu: RPM]` |
-| `FWD` | 40 | 102 | `[cần số liệu: V]` | `[cần số liệu: kHz]` | `[cần số liệu: RPM]` | `[cần số liệu: RPM]` |
-| `FWD` | 60 | 153 | `[cần số liệu: V]` | `[cần số liệu: kHz]` | `[cần số liệu: RPM]` | `[cần số liệu: RPM]` |
-| `FWD` | 80 | 204 | `[cần số liệu: V]` | `[cần số liệu: kHz]` | `[cần số liệu: RPM]` | `[cần số liệu: RPM]` |
-| `FWD` | 100 | 255 | `[cần số liệu: V]` | `[cần số liệu: kHz]` | `[cần số liệu: RPM]` | `[cần số liệu: RPM]` |
-| `REV` | 20 | 51 | `[cần số liệu: V]` | `[cần số liệu: kHz]` | `[cần số liệu: RPM]` | `[cần số liệu: RPM]` |
-| `REV` | 40 | 102 | `[cần số liệu: V]` | `[cần số liệu: kHz]` | `[cần số liệu: RPM]` | `[cần số liệu: RPM]` |
-| `REV` | 60 | 153 | `[cần số liệu: V]` | `[cần số liệu: kHz]` | `[cần số liệu: RPM]` | `[cần số liệu: RPM]` |
-| `REV` | 80 | 204 | `[cần số liệu: V]` | `[cần số liệu: kHz]` | `[cần số liệu: RPM]` | `[cần số liệu: RPM]` |
-| `REV` | 100 | 255 | `[cần số liệu: V]` | `[cần số liệu: kHz]` | `[cần số liệu: RPM]` | `[cần số liệu: RPM]` |
-
-Bên cạnh đáp ứng tốc độ, an toàn nhiệt và sai số tốc độ theo tải là hai tiêu chí quan trọng đối với mạch công suất sử dụng ổn áp tuyến tính `LM7805` [5], [6] và IC cầu H tích hợp `DRV8872DDA` (gói `HTSOP-8` có pad tản nhiệt) [2]. Bảng 4.4 thiết lập khung theo dõi dòng tiêu thụ, nhiệt độ vỏ linh kiện sau khi vận hành ổn định (tối thiểu 10 phút) và sai số tương đối giữa tốc độ đo từ Encoder với thiết bị chuẩn theo công thức:
+Sai số tốc độ tương đối giữa giá trị đọc từ Encoder và giá trị tham chiếu tính theo (4.1):
 
 $$\delta = \frac{|\text{RPM}_{\text{đo}} - \text{RPM}_{\text{chuẩn}}|}{\text{RPM}_{\text{chuẩn}}} \times 100\% \tag{4.1}$$
 
-trong đó $\text{RPM}_{\text{đo}}$ là tốc độ đọc từ bộ đếm Encoder trên vi điều khiển và $\text{RPM}_{\text{chuẩn}}$ là tốc độ đo từ thiết bị tham chiếu độc lập (đơn vị RPM).
+Trong đó $\text{RPM}_{\text{đo}}$ là tốc độ do vi điều khiển tính từ bộ đếm Encoder theo (2.3), và $\text{RPM}_{\text{chuẩn}}$ là tốc độ từ thiết bị tham chiếu độc lập, cùng đơn vị vòng/phút.
 
-*Bảng 4.4: Khung kiểm thử dòng tải, nhiệt độ IC và sai số đo tốc độ*
+Ba hình dưới đây sẽ hoàn thiện hồ sơ kiểm chứng phần cứng khi có số liệu đo. Hình 4.2 là ảnh mặt trên và mặt dưới bo mạch sau hàn lắp, ghi rõ kích thước tham chiếu và điều kiện chiếu sáng.
 
-| Điều kiện tải | Mức PWM đặt (%) | Dòng nguồn tổng $I_{\text{load}}$ (A) | Nhiệt độ `LM7805` ($^\circ\text{C}$) | Nhiệt độ `DRV8872DDA` ($^\circ\text{C}$) | Sai số tốc độ $\delta$ (%) | Ghi chú / Hiện tượng bất thường |
-| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| Không tải | 50 | `[cần số liệu: A]` | `[cần số liệu: °C]` | `[cần số liệu: °C]` | `[cần số liệu: %]` | `[cần số liệu: ghi chú]` |
-| Không tải | 100 | `[cần số liệu: A]` | `[cần số liệu: °C]` | `[cần số liệu: °C]` | `[cần số liệu: %]` | `[cần số liệu: ghi chú]` |
-| Mang tải định mức `[cần số liệu: mô-men/điện trở tải]` | 50 | `[cần số liệu: A]` | `[cần số liệu: °C]` | `[cần số liệu: °C]` | `[cần số liệu: %]` | `[cần số liệu: ghi chú]` |
-| Mang tải định mức | 100 | `[cần số liệu: A]` | `[cần số liệu: °C]` | `[cần số liệu: °C]` | `[cần số liệu: %]` | `[cần số liệu: ghi chú]` |
-| Quá tải ngắn hạn / kẹt trục | `[cần số liệu: %]` | `[cần số liệu: A]` | `[cần số liệu: °C]` | `[cần số liệu: °C]` | `[cần số liệu: %]` | Kiểm tra kích hoạt `OCP`/`~FAULT` [2] |
+`[cần số liệu: ảnh bo mạch PCB sau hàn lắp, mặt trên và mặt dưới]`
 
-Khi tiến hành đo đạc thực tế, ba tư liệu hình ảnh gồm ảnh chụp bo mạch đã hàn lắp (Hình 4.2), dạng sóng PWM đo bằng dao động ký tại chân `OC1A`/`OC1B` (Hình 4.3) và ảnh chụp đồng bộ giao diện Serial Terminal với màn hình LCD 16×2 (Hình 4.4) cần được bổ sung vào các khung tương ứng dưới đây để hoàn thiện hồ sơ kiểm chứng phần cứng:
+*Hình 4.2: Ảnh bo mạch PCB thực tế sau khi hàn lắp và đấu nối nguồn J4, động cơ/Encoder J1, LCD DS1.*
 
-> **[KHUNG CHÈN ẢNH — Hình 4.2]**
->
-> *Nội dung cần chụp:* Ảnh chụp bo mạch PCB thực tế mặt trên và mặt dưới sau khi hàn lắp linh kiện, đấu nối nguồn `J4`, động cơ/Encoder `J1`, màn hình LCD `DS1` và mạch nạp/UART. Ghi rõ kích thước tham chiếu cạnh bo mạch và điều kiện chiếu sáng.
->
-> *Trạng thái:* Chờ bổ sung ảnh thực tế `[cần số liệu: ảnh mạch PCB đã hàn]`.
+Hình 4.3 là ảnh màn hình dao động ký tại chân `PB1` và `PB2`, tức `OC1A` và `OC1B`, ở các mức nhiệm vụ đại diện 20%, 50% và 80%. Ảnh cần hiện rõ tần số đo so với mục tiêu 31,25 kHz, biên độ và thời gian tăng/giảm sườn xung.
 
-*Hình 4.2: Bo mạch PCB thực tế sau khi hàn lắp linh kiện và đấu nối thử nghiệm.*
+`[cần số liệu: ảnh dao động ký dạng sóng PWM tại OC1A và OC1B]`
 
-> **[KHUNG CHÈN ẢNH — Hình 4.3]**
->
-> *Nội dung cần chụp:* Ảnh chụp màn hình dao động ký hiển thị dạng sóng PWM tại chân `PB1` (`OC1A`) và `PB2` (`OC1B`) ở các mức chu kỳ nhiệm vụ đại diện (ví dụ 20%, 50%, 80%), có hiển thị rõ tần số đo (mục tiêu 31,25 kHz), biên độ và thời gian tăng/giảm sườn xung.
->
-> *Trạng thái:* Chờ bổ sung ảnh thực tế `[cần số liệu: ảnh dao động ký PWM trên OC1A/OC1B]`.
+*Hình 4.3: Dạng sóng PWM thực tế tại chân OC1A và OC1B đo bằng dao động ký.*
 
-*Hình 4.3: Dạng sóng PWM thực tế tại chân `OC1A` và `OC1B` đo bằng dao động ký.*
+Hình 4.4 là ảnh ghép Serial Terminal (9600 bps, 8N1) và màn hình LCD 16×2 đang hoạt động. Terminal cần hiện menu trợ giúp, lệnh điều khiển và dòng telemetry 500 ms. LCD cần hiện đồng bộ chế độ, chiều quay, phần trăm PWM và `RPM`.
 
-> **[KHUNG CHÈN ẢNH — Hình 4.4]**
->
-> *Nội dung cần chụp:* Ảnh chụp kết hợp giao diện Serial Terminal (cấu hình 9600 bps, 8N1, thể hiện menu trợ giúp, lệnh điều khiển và dòng telemetry 500 ms) cùng màn hình LCD 16×2 thực tế hiển thị đồng bộ chế độ, chiều quay, phần trăm PWM và tốc độ RPM.
->
-> *Trạng thái:* Chờ bổ sung ảnh thực tế `[cần số liệu: ảnh Serial Terminal và LCD 16×2 thực tế]`.
+`[cần số liệu: ảnh Serial Terminal và LCD 16×2 khi vận hành thực tế]`
 
-*Hình 4.4: Giao diện Serial Terminal và hiển thị LCD 16×2 trong quá trình vận hành thực tế.*
+*Hình 4.4: Giao diện Serial Terminal và màn hình LCD 16×2 trong quá trình vận hành thực tế.*
 
 ---
 
 ## 4.4 Phân tích sai số định lượng và hạn chế
 
-Ngay cả khi chưa có số liệu đo thực tế, kiến trúc thuật toán và cấu hình phần cứng cố định cho phép tính toán chính xác các nguồn sai số lý thuyết giới hạn dưới của hệ thống.
+Kiến trúc thuật toán và cấu hình phần cứng cố định cho phép tính các giới hạn sai số lý thuyết ngay cả khi chưa có số liệu đo. Các công thức nền tảng nằm ở Chương 2 và Chương 3, nên mục này chỉ dẫn số hiệu và thay số.
 
-### 4.4.1 Độ phân giải đo tốc độ bộ mã hóa vòng quay
+### 4.4.1 Độ phân giải đo tốc độ Encoder
 
-Trong hàm `motor_rpm_sample()`, số xung kênh A thu được trên ngắt ngoài `INT0` trong cửa sổ thời gian lấy mẫu $T_s$ được quy đổi thành tốc độ quay bằng công thức:
+Hàm `motor_rpm_sample()` đếm xung kênh A trên `INT0` trong cửa sổ $T_s$ và quy đổi theo (2.3). Với `ENCODER_PPR = 330` và `ENCODER_SAMPLE_MS = 200`, mỗi xung ứng với $60\,000 / (330 \times 200) \approx 0,91\text{ RPM}$. Sai số lượng tử vì vậy khoảng ±1 xung, tức ±0,91 RPM.
 
-$$\Delta\text{RPM}_{\min} = \frac{60\,000}{\text{PPR} \cdot T_s} \tag{4.2}$$
+Phép chia số nguyên `int32_t` cắt phần thập phân về phía 0, nên thêm sai số làm tròn dưới 1 RPM (mục 3.4.2). Độ trễ phản ứng tối đa bằng một cửa sổ 200 ms. Biến `enc_ticks` kiểu `int16_t` chứa tối đa 32 767 xung mỗi cửa sổ, ứng với gần 29 788 RPM, nên không tràn với động cơ DC chổi than thông thường.
 
-trong đó $\Delta\text{RPM}_{\min}$ là độ phân giải tốc độ tối thiểu ứng với 1 xung (RPM), $\text{PPR}$ là số xung trên mỗi vòng quay của Encoder (xung/vòng) và $T_s$ là chu kỳ lấy mẫu (ms). Với cấu hình mặc định trong `config.h` (`ENCODER_PPR = 330` xung/vòng và `ENCODER_SAMPLE_MS = 200` ms):
+### 4.4.2 Sai số tốc độ baud của UART
 
-$$\Delta\text{RPM}_{\min} = \frac{60\,000}{330 \times 200} = \frac{60\,000}{66\,000} \approx 0,91\text{ RPM}$$
-
-Kết quả này cho thấy sai số lượng tử do đếm xung rời rạc là khoảng ±1 xung, tương đương ±0,91 RPM. Ngoài ra, phép chia số nguyên `int32_t` trong `motor_rpm_sample()` cắt phần thập phân về phía 0, làm phát sinh thêm sai số làm tròn nhỏ hơn 1 RPM. Về mặt động học, phương pháp đếm xung theo cửa sổ cố định tạo ra độ trễ phản ứng tối đa bằng một chu kỳ lấy mẫu 200 ms. Mặt khác, biến đếm `enc_ticks` kiểu `int16_t` (tối đa 32 767 xung/chu kỳ) tương ứng dải đo lý thuyết gần 29 788 RPM với $\text{PPR} = 330$, không gây nguy cơ tràn biến đối với các động cơ DC chổi than thông thường.
-
-### 4.4.2 Sai số tốc độ baud của giao tiếp UART
-
-Theo tài liệu kỹ thuật ATmega8/ATmega8L [1], ở chế độ không đồng bộ thông thường (`U2X = 0`), giá trị bộ chia baud được xác định theo:
-
-$$\text{UBRR}_{\text{lt}} = \frac{f_{\text{CPU}}}{16 \cdot \text{BAUD}} - 1 \tag{4.3}$$
-
-Với $f_{\text{CPU}} = 8\,000\,000\text{ Hz}$ và tốc độ mục tiêu $\text{BAUD} = 9600\text{ bps}$, giá trị tính toán là $\text{UBRR}_{\text{lt}} = 51,08$. Firmware `uart_cli.cpp` chọn số nguyên `UBRRL = 51` (`UBRRH = 0`), dẫn đến tốc độ baud thực tế:
-
-$$\text{BAUD}_{\text{thực}} = \frac{8\,000\,000}{16 \times (51 + 1)} \approx 9615,38\text{ bps}$$
-
-Sai số tương đối so với tốc độ chuẩn 9600 bps là:
-
-$$\varepsilon_{\text{baud}} = \frac{9615,38 - 9600}{9600} \times 100\% \approx +0,16\%$$
-
-Sai số $+0,16\%$ này rất nhỏ so với biên sai số tổng cộng thường chấp nhận được của khung truyền UART bất đồng bộ 10 bit (1 start, 8 data, 1 stop). Trong vận hành thực tế, sai số tổng còn cộng thêm độ trôi tần số của thạch anh `Y1` ($8\text{ MHz}$) theo nhiệt độ môi trường `[cần xác minh: dung sai ppm của thạch anh Y1 lắp trên mạch]`.
+Mục 2.4.2 đã tính theo (2.7): `UBRRL = 51` cho tốc độ thực 9615,38 bps, lệch +0,16% so với 9600 bps. Mức lệch này nhỏ so với dung sai của khung UART 8N1. Sai số tổng còn cộng thêm độ trôi tần số của thạch anh `Y1` theo nhiệt độ `[cần xác minh: dung sai ppm của thạch anh Y1 lắp trên mạch]`.
 
 ### 4.4.3 Độ phân giải lượng tử hóa PWM 8-bit
 
-Timer1 được cấu hình ở chế độ Fast PWM 8-bit (`WGM12:0 = 5`, hệ số chia tần 1) cho tần số sóng mang 31,25 kHz và giá trị thanh ghi so sánh `OCR1A`/`OCR1B` nguyên từ `0` đến `255`. Trong `motor_drive()`, phép chuyển đổi `ocr = (uint16_t)duty * 255 / 100` tạo ra bước lượng tử hóa nhỏ nhất:
-
-$$\Delta D_{\min} = \frac{1}{255} \times 100\% \approx 0,39\%$$
-
-Do biến đầu vào `duty` chỉ nhận các số nguyên từ `0` đến `100` (bước 1%) và phép chia nguyên cắt bỏ phần thập phân, mức chu kỳ nhiệm vụ thực tế có thể lệch nhẹ so với giá trị đặt tối đa dưới 0,39% (ví dụ: `duty = 50%` nạp `OCR = 127`, tương đương $127/255 \approx 49,80\%$). Ở tần số thấp hoặc dải tốc độ nhỏ, ma sát tĩnh của động cơ thường chi phối nhiều hơn sai lệch 0,39% này.
+`Timer1` chạy Fast PWM 8-bit, nên `OCR1A`/`OCR1B` nhận giá trị nguyên từ 0 đến 255. Theo (3.3), bước chu kỳ nhiệm vụ nhỏ nhất là $100 / 255 \approx 0,39\%$. Phép chia nguyên cắt phần lẻ, nên mức thực tế có thể thấp hơn mức đặt tối đa dưới 0,39%. Ví dụ `duty = 50%` nạp `OCR = 127`, ứng với $127 / 255 \approx 49,80\%$. Ở dải tốc độ thấp, ma sát tĩnh của động cơ ảnh hưởng nhiều hơn sai lệch này.
 
 ### 4.4.4 Các hạn chế kỹ thuật và lưu ý vận hành
 
-Từ thiết kế phần cứng, mã nguồn firmware và phạm vi hiện tại của đồ án, hệ thống tồn tại sáu hạn chế cần ghi nhận rõ:
+Từ thiết kế phần cứng, mã nguồn và phạm vi đồ án, hệ thống có tám hạn chế và lưu ý sau:
 
-- **Điều khiển vòng hở:** Firmware điều chỉnh `duty_pct` theo biến trở hoặc lệnh nút nhấn/UART và chỉ dùng Encoder để giám sát tốc độ; chưa triển khai bộ điều khiển vòng kín PI/PID để tự động bù sụt tốc khi tải thay đổi hoặc khi điện áp nguồn dao động.
-- **Tham số `ENCODER_PPR` cố định trong mã nguồn:** Giá trị mặc định `330` xung/vòng phải chỉnh tay và biên dịch lại theo đúng thông số động cơ thực tế; nếu chọn sai sẽ gây sai lệch tỷ lệ tuyến tính toàn dải tốc độ đo.
-- **Chưa khai thác giải mã Encoder 4× quadrature:** Dù `config.h` ghi chú chân `PD3` gắn nhãn `INT1`, `motor_control.cpp` hiện chỉ bật ngắt cạnh lên `INT0` (`PD2`) và đọc mức logic `PD3` để phân chiều. So với giải mã cả hai cạnh của hai kênh (4×), độ phân giải góc hiện tại thấp hơn bốn lần, hạn chế độ mịn khi đo tốc độ rất chậm.
-- **Tổn hao nhiệt tuyến tính trên `LM7805`:** Mạch cấp nguồn logic dùng ổn áp tuyến tính với công suất tiêu tán $P_d \approx (V_{in} - 5) \cdot I_{\text{load}}$ [5], [6]. Nếu cấp nguồn động cơ $V_{in}$ cao (ví dụ 24 V đến 35 V) mà không có tản nhiệt phù hợp cho gói `TO-220`, IC `LM7805` sẽ phát nhiệt lớn và có thể kích hoạt ngắt quá nhiệt nội tại. Ngoài ra, cần lưu ý điều kiện $V_M$ tối thiểu cho `DRV8872DDA` ($6,5\text{ V}$) [2]: nếu chỉ cấp nguồn logic hoặc chưa cấp nguồn động cơ khi thử nghiệm, mạch khóa sụt áp `UVLO` sẽ giữ chân `~FAULT` ở mức thấp và khóa cầu H.
-- **Chưa có chức năng đo dòng tải định lượng:** Hệ thống chỉ dựa vào cơ chế bảo vệ quá dòng (`OCP`) nội tại và báo lỗi nhị phân qua chân `~FAULT` của `DRV8872DDA` [2], chưa đọc giá trị dòng tức thời về ADC để hiển thị hoặc cảnh báo sớm trên LCD/UART.
-- **Thiếu dữ liệu thực nghiệm và một số xác minh linh kiện:** Các bảng đo Bảng 4.2–4.4 chưa có kết quả đo thực tế trên bo mạch đã hàn; kết quả kiểm tra ERC/DRC KiCad, giá trị chính xác các ngưỡng `V_UVLO`, `I_OCP`, `T_SD` trong bản PDF đầy đủ datasheet `SLVSCZ0C` của `DRV8872DDA` và hãng sản xuất thực tế của `SS34` (gói `SMA`) / `SS8050` vẫn cần xác minh thêm trước khi triển khai sản xuất lặp lại [2], [9], [10], [11].
+- **Điều khiển vòng hở:** `duty_pct` được đặt theo biến trở, nút nhấn hoặc lệnh UART. Encoder chỉ dùng để giám sát tốc độ. Hệ thống chưa có bộ PI/PID để bù sụt tốc khi tải hoặc điện áp nguồn thay đổi.
+- **`ENCODER_PPR` cố định trong mã nguồn:** Giá trị mặc định 330 xung/vòng phải sửa tay và biên dịch lại theo động cơ thực. Nếu chọn sai, toàn dải tốc độ đo lệch theo cùng một tỷ lệ.
+- **Giải mã Encoder 1×:** Chân `PD3` nối với `INT1` trên phần cứng, nhưng `motor_control.cpp` chỉ bật ngắt cạnh lên `INT0` (`PD2`) và đọc mức `PD3` để xác định chiều. Độ phân giải thấp hơn bốn lần so với giải mã 4× (Bảng 2.3), nên đo tốc độ rất chậm kém mịn.
+- **Tổn hao nhiệt trên `LM7805`:** Công suất tiêu tán $P_d$ tính theo (2.8) tăng theo $V_{in}$ [5], [6]. Với nguồn cao như 24–35 V và không có tản nhiệt cho gói `TO-220`, `U2` có thể nóng và kích hoạt bảo vệ quá nhiệt. Nếu nguồn tại `J4` sụt xuống dưới ngưỡng `UVLO` khi động cơ khởi động, `DRV8872DDA` khóa cầu H và kéo `~FAULT` xuống thấp [2].
+- **Không đo dòng tải định lượng:** Hệ thống chỉ dựa vào bảo vệ quá dòng `OCP` nội tại và cờ nhị phân `~FAULT` của `DRV8872DDA` [2]. Dòng tức thời chưa được đưa vào ADC để hiển thị hay cảnh báo sớm.
+- **Thăm dò `~FAULT` có thể bỏ sót xung ngắn:** Một vòng `loop()` bị chặn tối đa khoảng 66–72 ms khi truyền log UART và vẽ lại LCD trùng nhau, trong khi `OCP` tự thử lại sau khoảng 3 ms (mục 3.4.6). Lỗi kéo dài như `UVLO`, `TSD` hoặc kẹt trục liên tục vẫn được bắt. Xung `OCP` thoáng qua có thể bị bỏ sót nếu rơi đúng vào khung truyền.
+- **Thiếu số liệu thực nghiệm và một số xác minh:** Bảng 4.2, Bảng C.1 và Bảng C.2 chưa có kết quả đo. Trước khi sản xuất lặp lại, cần xác minh báo cáo ERC/DRC và độ dày đồng gia công theo mục 3.3. Các ngưỡng `V_UVLO`, `I_OCP` và `T_SD` trong datasheet `SLVSCZ0C` cũng cần đối chiếu lại theo mục 2.1.2. Hãng sản xuất thực tế của `SS34` và `SS8050` cũng chưa rõ, xem mục 2.5 [2], [9], [10], [11].
+- **Lưu ý lắp ráp phần cứng:** Cầu hàn `JP1` mở mặc định, nên phải hàn chập để bật đèn nền LCD. Cầu hàn `JP2` mở mặc định để cách ly nguồn ISP khỏi `J4`. Rào cắm `J5` dùng thứ tự chân tùy chỉnh, khác chuẩn AVR ISP 6 chân (Phụ lục A).
 
 ---
 
@@ -883,25 +902,26 @@ Từ thiết kế phần cứng, mã nguồn firmware và phạm vi hiện tại
 
 ## 5.1 Kết luận
 
-Đề tài đã hoàn thành giai đoạn thiết kế phần cứng, xây dựng firmware tối ưu cho vi điều khiển ATmega8L-8P và kiểm chứng tĩnh mã nguồn; tuy nhiên, việc hàn lắp, đo đạc dạng sóng và thử tải thực tế vẫn đang chờ triển khai theo bộ kịch bản kiểm thử ở Chương 4. Đối chiếu trực tiếp với năm mục tiêu cụ thể `MT1`–`MT5` đã đề ra, kết quả đạt được như sau:
+Đề tài đã hoàn thành thiết kế phần cứng, xây dựng firmware tối ưu cho ATmega8L-8P và kiểm tra tĩnh mã nguồn. Việc hàn lắp, đo dạng sóng và thử tải thực tế còn chờ thực hiện theo kịch bản ở Chương 4. Đối chiếu với năm mục tiêu `MT1`–`MT5`, kết quả như sau:
 
-- **`MT1` — Thiết kế mạch nguyên lý và mạch in PCB 2 lớp trên KiCad:** **Hoàn thành ở mức thiết kế và xuất file sản xuất.** Bộ thiết kế gồm sơ đồ nguyên lý (`hardware/hardware.kicad_sch`), mạch in hai lớp (`hardware/hardware.kicad_pcb`, kích thước 85,00 mm × 85,68 mm, 44 dấu chân linh kiện lắp trên bo mạch, 415 đường mạch, 64 lỗ xuyên) và gói tệp Gerber `hardware/HuyThuan_Gerber/HuyThuan.zip`. *Phần còn chờ:* kiểm tra báo cáo ERC/DRC chính thức, hàn lắp bo mạch, đối chiếu hãng sản xuất của `SS34` (gói `SMA`) và `SS8050` (`SOT-23`), cùng ảnh chụp mạch thực tế (Hình 4.2).
-- **`MT2` — Điều khiển động cơ DC bằng PWM 31,25 kHz, đảo chiều, tăng/giảm tốc mượt và hai chế độ hoạt động:** **Hoàn thành phần logic firmware.** Mã nguồn cấu hình Timer1 chế độ Fast PWM 8-bit (`OC1A`/`OC1B`) đạt tần số danh định 31,25 kHz, chế độ thả trôi (coast) khi chu kỳ nhiệm vụ bằng 0%, thuật toán ramp ±2% mỗi 50 ms (tăng từ 0% đến 100% trong 2,5 s), và chuyển đổi bảo toàn tốc độ ngõ ra (bumpless transfer) giữa `MODE_POT` và `MODE_BTN`. *Phần còn chờ:* đo dạng sóng PWM thực tế bằng dao động ký (Hình 4.3) và kiểm chứng đáp ứng đảo chiều theo `TC03`–`TC05` (Bảng 4.2, Bảng 4.3).
-- **`MT3` — Đo tốc độ Encoder qua ngắt ngoài và lọc số EMA cho biến trở:** **Hoàn thành giải thuật số nguyên trong firmware.** Hàm `motor_rpm_sample()` thực hiện đọc nguyên tử bộ đếm xung từ ngắt cạnh lên `INT0` (`PD2`) kết hợp đọc mức logic kênh B (`PD3`) trong cửa sổ 200 ms, đạt độ phân giải lý thuyết xấp xỉ 0,91 RPM với `ENCODER_PPR = 330`. Hàm `pot_read_pct()` áp dụng bộ lọc trung bình trượt hàm mũ (EMA) bằng dịch bit (`POT_SMOOTH_SHIFT = 2`, $\alpha = 1/4$) kèm vùng chết 2%. *Phần còn chờ:* hiệu chỉnh `ENCODER_PPR` và `ENCODER_INVERT_DIR` theo động cơ thực tế, đo đối chiếu tốc độ chuẩn theo `TC06` và Bảng 4.3–4.4.
-- **`MT4` — Giám sát đa kênh LCD 16×2 I2C, UART CLI và bảo vệ lỗi phần cứng `~FAULT`:** **Hoàn thành thiết kế trình điều khiển mức thanh ghi và máy trạng thái bảo vệ.** Mô-đun `lcd_i2c.cpp` giao tiếp PCF8574T (`0x20`) qua TWI 100 kHz có giới hạn vòng chờ `TWI_TIMEOUT_LOOPS = 2000` và bộ đệm chống nhấp nháy; mô-đun `uart_cli.cpp` vận hành ở tốc độ danh định 9600 bps (sai số lý thuyết `+0,16%`) với tập lệnh đầy đủ và telemetry 500 ms; chân `~FAULT` (`PD4`) kích hoạt ngắt động cơ tức thì và chốt lỗi cho đến khi đủ điều kiện phục hồi. *Phần còn chờ:* kiểm thử rút nóng LCD (`TC10`), kích hoạt lỗi thật (`TC09`), chụp ảnh LCD và Serial Terminal (Hình 4.4).
-- **`MT5` — Tối ưu firmware, không cảnh báo và xây dựng kịch bản kiểm thử:** **Hoàn thành.** Bản biên dịch PlatformIO/MiniCore đạt trạng thái `SUCCESS` (exit code `0`, `0` cảnh báo), sử dụng **4068 / 7680 B Flash (53,0%)** và **156 / 1024 B SRAM (15,2%)**, không chứa `String`, `float`, `double` hay `<Wire.h>`. Bộ 11 kịch bản kiểm thử (`TC01`–`TC11`) và khung bảng đo (Bảng 4.3, Bảng 4.4) đã sẵn sàng phục vụ nghiệm thu thực nghiệm.
+- **`MT1` — Thiết kế mạch nguyên lý và mạch in PCB 2 lớp trên KiCad:** **Hoàn thành ở mức thiết kế và xuất tệp sản xuất.** Bộ thiết kế gồm sơ đồ nguyên lý `hardware/hardware.kicad_sch`, mạch in hai lớp `hardware/hardware.kicad_pcb` và gói Gerber `hardware/HuyThuan_Gerber/HuyThuan.zip`. Bo mạch rộng 85,00 mm × 85,68 mm, có 44 dấu chân linh kiện, 415 đoạn mạch (0,4 / 1,0 / 2,0 mm) và 64 lỗ xuyên. *Phần còn chờ:* báo cáo ERC/DRC chính thức, hàn lắp bo mạch, xác minh hãng của `SS34` và `SS8050`, và ảnh bo mạch thực (Hình 4.2).
+- **`MT2` — Điều khiển động cơ DC bằng PWM 31,25 kHz, đảo chiều, tăng/giảm tốc mượt và hai chế độ hoạt động:** **Hoàn thành phần logic firmware.** `Timer1` chạy Fast PWM 8-bit trên `OC1A`/`OC1B` với tần số danh định 31,25 kHz. Động cơ thả trôi khi chu kỳ nhiệm vụ bằng 0%. Bộ tăng giảm tốc ±2% mỗi 50 ms đưa ngõ ra từ 0% lên 100% trong 2,5 s. Việc chuyển giữa `MODE_POT` và `MODE_BTN` giữ nguyên giá trị ngõ ra (bumpless transfer). *Phần còn chờ:* đo dạng sóng PWM bằng dao động ký trên Hình 4.3 và kiểm chứng đáp ứng theo `TC03`–`TC05` trong Bảng 4.2 và Bảng C.1.
+- **`MT3` — Đo tốc độ Encoder qua ngắt ngoài và lọc số EMA cho biến trở:** **Hoàn thành giải thuật số nguyên trong firmware.** Hàm `motor_rpm_sample()` đọc nguyên tử bộ đếm xung của ngắt cạnh lên `INT0` trên `PD2` và lấy chiều quay từ mức kênh B trên `PD3` trong cửa sổ 200 ms. Với `ENCODER_PPR = 330`, độ phân giải lý thuyết xấp xỉ 0,91 RPM. Hàm `pot_read_pct()` lọc EMA bằng dịch bit (`POT_SMOOTH_SHIFT = 2`, $\alpha = 1/4$) và áp vùng chết 2%. *Phần còn chờ:* hiệu chỉnh `ENCODER_PPR`, `ENCODER_INVERT_DIR` theo động cơ thực và đối chiếu tốc kế theo `TC06`, Bảng C.1, Bảng C.2.
+- **`MT4` — Giám sát đa kênh LCD 16×2 I2C, UART CLI và bảo vệ lỗi phần cứng `~FAULT`:** **Hoàn thành thiết kế trình điều khiển mức thanh ghi và logic chốt lỗi.** Mô-đun `lcd_i2c.cpp` giao tiếp `PCF8574T` (`0x20`) qua TWI 100 kHz, có giới hạn `TWI_TIMEOUT_LOOPS = 2000` và bộ đệm chống nhấp nháy. Mô-đun `uart_cli.cpp` chạy 9600 bps (lệch lý thuyết +0,16%) với tám lệnh và telemetry 500 ms. Khi vòng `loop()` thấy `PD4` ở mức thấp, firmware cắt PWM và chốt lỗi đến khi đủ điều kiện phục hồi. Do `PD4` được thăm dò, xung `OCP` ngắn cỡ 3 ms có thể bị bỏ sót (mục 4.4.4). *Phần còn chờ:* kiểm thử rút LCD ở `TC10`, kích hoạt lỗi thật ở `TC09` và ảnh LCD cùng Serial Terminal trên Hình 4.4.
+- **`MT5` — Tối ưu firmware, không cảnh báo và xây dựng kịch bản kiểm thử:** **Hoàn thành.** Bản biên dịch PlatformIO/MiniCore đạt `SUCCESS` với exit code `0` và 0 cảnh báo. Firmware dùng **4068 / 7680 B Flash, tức 53,0%**, và **156 / 1024 B SRAM, tức 15,2%**. Mã nguồn không chứa `String`, `float`, `double` hay `<Wire.h>`. Bộ 11 ca `TC01`–`TC11` trong Bảng 4.2 và hai phiếu ghi số liệu Bảng C.1, Bảng C.2 đã sẵn sàng cho nghiệm thu thực nghiệm.
 
 ---
 
 ## 5.2 Hướng phát triển
 
-Dựa trên các hạn chế đã phân tích ở Mục 4.4.4 và dư địa bộ nhớ còn trống (3612 B Flash, 868 B SRAM), năm hướng nâng cấp có tính khả thi cao cho các phiên bản tiếp theo gồm:
+Từ các hạn chế ở mục 4.4.4 và dư địa bộ nhớ còn trống (3612 B Flash, 868 B SRAM), sáu hướng nâng cấp khả thi cho phiên bản sau gồm:
 
-1. **Triển khai bộ điều khiển vòng kín PID số nguyên:** Tận dụng tốc độ phản hồi Encoder sẵn có để xây dựng bộ điều khiển PI hoặc PID sử dụng số học dấu phẩy tĩnh (fixed-point), cho phép động cơ duy trì tốc độ đặt ổn định khi tải thay đổi hoặc điện áp nguồn sụt nhẹ.
-2. **Nâng cấp giải mã Encoder 4× quadrature:** Cấu hình thêm ngắt ngoài `INT1` (`PD3`) cùng chế độ phát hiện cả hai cạnh xung trên kênh A và B nhằm tăng độ phân giải đo lên bốn lần, giảm sai số lượng tử ở dải tốc độ thấp và cải thiện độ mượt của vòng lặp PID.
-3. **Thay thế tầng nguồn tuyến tính `LM7805` bằng nguồn xung hạ áp (buck):** Sử dụng IC ổn áp xung DC-DC để giảm tổn hao nhiệt $(V_{in} - 5) \cdot I_{\text{load}}$ khi cấp nguồn động cơ điện áp cao, đồng thời thu nhỏ diện tích tản nhiệt trên PCB.
-4. **Bổ sung giám sát dòng tải định lượng và giao diện máy tính:** Tích hợp cảm biến dòng (hoặc điện trở shunt khuếch đại nối vào kênh ADC trống của ATmega8L-8P) để hiển thị dòng tiêu thụ và cảnh báo quá tải sớm; phát triển ứng dụng đồ họa trên máy tính (PC) giao tiếp qua UART để đặt tốc độ, vẽ đồ thị đáp ứng thời gian thực và lưu trữ tham số `ENCODER_PPR` vào bộ nhớ EEPROM nội 512 B.
-5. **Hoàn thiện kiểm chứng thực nghiệm, EMC và an toàn:** Thực hiện đầy đủ phép đo theo Bảng 4.2–4.4, rà soát báo cáo DRC/ERC KiCad, đánh giá nhiễu điện từ (EMC) từ chuyển mạch cầu H 31,25 kHz lên đường tín hiệu ADC/I2C và đo nhiệt độ làm việc dài hạn trong vỏ hộp kín.
+1. **Triển khai bộ điều khiển vòng kín PID số nguyên:** Dùng tốc độ phản hồi Encoder sẵn có để xây dựng bộ PI hoặc PID số học dấu phẩy tĩnh. Động cơ nhờ đó giữ tốc độ đặt ổn định khi tải đổi hoặc nguồn sụt nhẹ.
+2. **Nâng cấp giải mã Encoder 4× quadrature:** Bật thêm ngắt `INT1` (`PD3`) và bắt cả hai cạnh của kênh A và B. Độ phân giải tăng bốn lần (Bảng 2.3), sai số lượng tử ở tốc độ thấp giảm và vòng PID chạy mượt hơn.
+3. **Bắt xung `OCP` ngắn và giảm thời gian chặn của vòng lặp:** Nâng cấp việc phát hiện `~FAULT` từ thăm dò sang ngắt ngoài, việc này cần đưa `nFAULT` sang chân có ngắt ngoài ở phiên bản PCB sau vì `PD4` không có ngắt ngoài. Ngoài ra, dùng bộ đệm vòng phát (ring buffer) để truyền UART không chặn, thay cho việc chờ cờ `UDRE`. Hai thay đổi này giúp bắt được xung `OCP` thoáng qua cỡ 3 ms, như phân tích ở mục 3.4.6.
+4. **Thay tầng nguồn tuyến tính `LM7805` bằng nguồn xung hạ áp (buck):** Bộ DC-DC giảm tổn hao nhiệt theo (2.8) khi cấp động cơ ở điện áp cao. Diện tích tản nhiệt trên PCB cũng nhỏ đi.
+5. **Bổ sung giám sát dòng tải và giao diện máy tính:** Nối cảm biến dòng hoặc điện trở shunt có khuếch đại vào một kênh ADC còn trống để hiển thị dòng và cảnh báo quá tải sớm. Ứng dụng đồ họa trên máy tính có thể đặt tốc độ, vẽ đồ thị đáp ứng và lưu `ENCODER_PPR` vào EEPROM nội 512 B.
+6. **Hoàn thiện kiểm chứng thực nghiệm, EMC và an toàn:** Thực hiện đủ phép đo theo Bảng 4.2, Bảng C.1 và Bảng C.2, rồi rà soát báo cáo ERC/DRC của KiCad. Đánh giá nhiễu từ chuyển mạch cầu H 31,25 kHz lên đường ADC và I2C. Đo thêm nhiệt độ làm việc dài hạn trong vỏ hộp kín.
 
 ---
 
@@ -937,47 +957,47 @@ Dựa trên các hạn chế đã phân tích ở Mục 4.4.4 và dư địa b�
 
 ## Phụ lục A: Danh mục linh kiện (BOM) đầy đủ
 
-Bảng A.1 tổng hợp toàn bộ **44 linh kiện lắp trên bo mạch PCB** (khớp chính xác 44 dấu chân linh kiện trong `hardware/hardware.kicad_pcb`), trích xuất trực tiếp từ `hardware/hardware.kicad_sch`. Các linh kiện có thuộc tính không lắp (`dnp = yes`, `in_bom = no`, `on_board = no`) được giải thích riêng bên dưới bảng để đối soát đầy đủ chuỗi ký hiệu `C1`–`C12` trong sơ đồ nguyên lý.
+Bảng A.1 liệt kê 44 linh kiện lắp trên PCB, khớp với 44 dấu chân trong `hardware/hardware.kicad_pcb`. Số liệu lấy từ `hardware/hardware.kicad_sch` và được đối chiếu với kết nối mạng trên PCB. Hai tụ không lắp được giải thích ngay dưới bảng để đối soát đủ chuỗi `C1`–`C12`.
 
 *Bảng A.1: Danh mục linh kiện (BOM) đầy đủ trên bo mạch PCB (44 linh kiện)*
 
 | STT | Ký hiệu trên mạch | Tên / Giá trị linh kiện | Kiểu đóng gói (Footprint KiCad) | Số lượng | Ghi chú kỹ thuật |
 | :---: | :--- | :--- | :--- | :---: | :--- |
-| 1 | `C1, C2` | Tụ gốm 22 pF | `C_0603_1608Metric_Pad1.08x0.95mm_HandSolder` | 2 | Tụ tải thạch anh `Y1` `[cần xác minh điện áp định mức]` |
-| 2 | `C3, C4, C6, C8, C10, C11` | Tụ gốm 100 nF | `C_0603_1608Metric_Pad1.08x0.95mm_HandSolder` | 6 | Tụ lọc nguồn/tách nhiễu `[cần xác minh phân bổ từng IC]` |
-| 3 | `C9` | Tụ gốm < 10 nF | `C_0603_1608Metric_Pad1.08x0.95mm_HandSolder` | 1 | Giá trị gốc schematic ghi `<10nf` `[cần xác minh giá trị chính xác]` |
-| 4 | `C12` | Tụ hóa phân cực 100 µF | `CP_Elec_6.3x5.9` | 1 | Tụ lọc nguồn lớn `[cần xác minh điện áp định mức ≥ V_in]` |
-| 5 | `D1, D2, D3, D4` | LED chỉ thị SMD | `LED_0603_1608Metric_Pad1.05x0.95mm_HandSolder` | 4 | `[cần xác minh màu LED và tín hiệu nối từng chân]` |
-| 6 | `D5` | Diode Schottky `SS34` (40 V, 3 A) | `Diode_SMD:D_SMA` | 1 | Chống ngược cực nguồn vào `[cần xác minh hãng sản xuất gói SMA]` [9], [10] |
-| 7 | `DS1` | Màn hình LCD 16×2 `WC1602A` | `Display:WC1602A` | 1 | Tương thích tập lệnh HD44780U [7], [8] |
-| 8 | `J1` | Domino bắt vít 6 chân (`Motor`) | `TerminalBlock_Phoenix_MKDS-1,5-6-5.08_1x06_P5.08mm_Horizontal` | 1 | Đầu nối động cơ DC (`M1`, `M2`) và kênh Encoder |
-| 9 | `J3` | Rào cắm 1×3 (`Uart`) | `PinHeader_1x03_P2.54mm_Vertical` | 1 | Giao tiếp UART (`RX`, `TX`, `GND`) 9600 bps |
+| 1 | `C1, C2` | Tụ gốm 22 pF | `C_0603_1608Metric_Pad1.08x0.95mm_HandSolder` | 2 | Tụ tải thạch anh `Y1` |
+| 2 | `C3, C4, C6, C8, C10, C11` | Tụ gốm 100 nF | `C_0603_1608Metric_Pad1.08x0.95mm_HandSolder` | 6 | `C3`, `C4`, `C10`: `+5V` ↔ `GND`. `C11`: `VCC` ↔ `GND`. `C6`: `ADC0` ↔ `GND`, lọc RC cho `RV1`. `C8`: `AREF` ↔ `GND` |
+| 3 | `C9` | Tụ gốm < 10 nF | `C_0603_1608Metric_Pad1.08x0.95mm_HandSolder` | 1 | Lọc chân `NRST`. Sơ đồ ghi `<10nf` `[cần xác minh: giá trị chính xác của C9]` |
+| 4 | `C12` | Tụ hóa phân cực 100 µF | `CP_Elec_6.3x5.9` | 1 | Tụ lọc rail `VCC` `[cần xác minh: điện áp định mức, cần lớn hơn điện áp nguồn tại J4]` |
+| 5 | `D1, D2, D3, D4` | LED chỉ thị SMD | `LED_0603_1608Metric_Pad1.05x0.95mm_HandSolder` | 4 | `D1`: báo nguồn `+5V`, hạn dòng qua `RN1`. `D2`, `D3`, `D4`: báo nút `Run_Backward` (`PD5`), `Stop` (`PD6`), `Run_Forward` (`PD7`), hạn dòng qua `RN2`. `[cần xác minh: màu LED]` |
+| 6 | `D5` | Diode Schottky `SS34` (40 V, 3 A) | `Diode_SMD:D_SMA` | 1 | Chống ngược cực nguồn vào; hãng sản xuất xem mục 2.5 [9], [10] |
+| 7 | `DS1` | Màn hình LCD 16×2 `WC1602A` | `Display:WC1602A` | 1 | Tương thích tập lệnh `HD44780U` [7], [8] |
+| 8 | `J1` | Domino bắt vít 6 chân (`Motor`) | `TerminalBlock_Phoenix_MKDS-1,5-6-5.08_1x06_P5.08mm_Horizontal` | 1 | `1:M1, 2:M2, 3:GND, 4:INT0, 5:INT1, 6:+5V` |
+| 9 | `J3` | Rào cắm 1×3 (`Uart`) | `PinHeader_1x03_P2.54mm_Vertical` | 1 | `1:GND, 2:TX_MCU, 3:RX_MCU`; 9600 bps |
 | 10 | `J4` | Domino bắt vít 2 chân (`Power`) | `TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal` | 1 | Ngõ vào nguồn DC chính |
-| 11 | `J5` | Rào cắm kép 2×3 (`Debug_ISP`) | `PinHeader_2x03_P2.54mm_Vertical` | 1 | Cổng nạp chương trình ISP chuẩn 6 chân |
-| 12 | `JP1, JP2` | Cầu hàn 2 chân mở | `SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm` | 2 | `[cần xác minh chức năng kết nối mặc định trên mạch]` |
-| 13 | `NRST_SW1, Run_Backward1, Run_Forward1, Stop1` | Nút nhấn 6 mm cắm lỗ | `Button_Switch_THT:SW_PUSH_6mm` | 4 | Nút reset `NRST` và 3 nút điều khiển `BACK`, `FWD`, `STOP` |
-| 14 | `Q1` | Transistor NPN `SS8050` (25 V, 1,5 A) | `Package_TO_SOT_SMD:SOT-23` | 1 | Khóa đóng cắt đèn nền LCD `[cần xác minh hãng sản xuất]` [11] |
-| 15 | `R1` | Điện trở 100 Ω | `R_0603_1608Metric_Pad0.98x0.95mm_HandSolder` | 1 | `Net-(JP1-A)` ↔ `A` (hạn dòng đèn nền LCD `DS1.15`) |
-| 16 | `R2, R3, R5` | Điện trở 4,7 kΩ (SMD) | `R_0603_1608Metric_Pad0.98x0.95mm_HandSolder` | 3 | `R3`, `R5` kéo lên bus I2C [12]; `R2`: `P3` ↔ `+5V` (kéo lên cực B `Q1 SS8050`) |
-| 17 | `R4, R6` | Điện trở 10 kΩ (SMD) | `R_0603_1608Metric_Pad0.98x0.95mm_HandSolder` | 2 | `R4`: `NRST` ↔ `+5V` (kéo lên chân Reset `U1.1`); `R6`: `PD4` ↔ `+5V` (kéo lên `~FAULT` của `U4.4` / `U1.6`) |
-| 18 | `R7, R8` | Điện trở 4,7 kΩ (cắm dọc) | `R_Axial_DIN0204_L3.6mm_D1.6mm_P2.54mm_Vertical` | 2 | Kéo lên ngoài hai kênh tín hiệu Encoder |
-| 19 | `RN1` | Mạng điện trở 4×1 kΩ | `Resistor_SMD:R_Array_Convex_4x0603` | 1 | Mạng kéo xuống cụm nút nhấn / hạn dòng LED `[cần xác minh]` |
-| 20 | `RN2` | Mạng điện trở 4×4,7 kΩ | `Resistor_SMD:R_Array_Convex_4x0603` | 1 | `[cần xác minh net từng nhánh điện trở]` |
-| 21 | `RV1, RV2` | Biến trở tinh chỉnh 10 kΩ | `Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical` | 2 | `RV1`: `GND`/`ADC0`/`+5V` (chiết áp chỉnh tốc độ); `RV2`: `GND`/`VO`/`+5V` (chiết áp chỉnh tương phản LCD) |
+| 11 | `J5` | Rào cắm kép 2×3 (`Debug_ISP`) | `PinHeader_2x03_P2.54mm_Vertical` | 1 | Thứ tự chân tùy chỉnh `1:GND, 2:NRST, 3:MOSI, 4:SCK, 5:+5V qua JP2, 6:MISO`, khác chuẩn AVR ISP 6 chân (mục 3.2.2) |
+| 12 | `JP1, JP2` | Cầu hàn 2 chân, mở mặc định | `SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm` | 2 | `JP1`: `+5V` ↔ `R1` → `DS1.15`, phải hàn chập để bật đèn nền LCD. `JP2`: `+5V` ↔ chân 5 của `J5`, chỉ hàn khi cấp nguồn từ bộ nạp |
+| 13 | `NRST_SW, Run_Backward, Run_Forward, Stop` | Nút nhấn 6 mm cắm lỗ | `Button_Switch_THT:SW_PUSH_6mm` | 4 | `NRST_SW` đặt lại vi điều khiển; ba nút còn lại là `Run_Backward`, `Run_Forward`, `Stop` |
+| 14 | `Q1` | Transistor NPN `SS8050` (25 V, 1,5 A) | `Package_TO_SOT_SMD:SOT-23` | 1 | Khóa phía thấp cho đèn nền LCD, nền nối `P3` của `U3`; hãng sản xuất xem mục 2.5 [11] |
+| 15 | `R1` | Điện trở 100 Ω | `R_0603_1608Metric_Pad0.98x0.95mm_HandSolder` | 1 | Hạn dòng đèn nền LCD, nối `JP1` với `DS1.15` |
+| 16 | `R2, R3, R5` | Điện trở 4,7 kΩ (SMD) | `R_0603_1608Metric_Pad0.98x0.95mm_HandSolder` | 3 | `R3` kéo lên `SCL` (`PC5`), `R5` kéo lên `SDA` (`PC4`) [12]; `R2` kéo `P3` của `U3` lên `+5V`, cấp dòng nền cho `Q1` |
+| 17 | `R4, R6` | Điện trở 10 kΩ (SMD) | `R_0603_1608Metric_Pad0.98x0.95mm_HandSolder` | 2 | `R4` kéo `NRST` (`PC6`) lên `+5V`; `R6` kéo `~FAULT` (`PD4`) lên `+5V` |
+| 18 | `R7, R8` | Điện trở 4,7 kΩ (cắm dọc) | `R_Axial_DIN0204_L3.6mm_D1.6mm_P2.54mm_Vertical` | 2 | `R8` kéo `INT0` (`PD2`, kênh A) lên `+5V`; `R7` kéo `INT1` (`PD3`, kênh B) lên `+5V` |
+| 19 | `RN1` | Mạng điện trở 4×1 kΩ | `Resistor_SMD:R_Array_Convex_4x0603` | 1 | Một nhánh hạn dòng `D1`; ba nhánh kéo xuống `GND` cho `PD7`, `PD6`, `PD5` |
+| 20 | `RN2` | Mạng điện trở 4×4,7 kΩ | `Resistor_SMD:R_Array_Convex_4x0603` | 1 | Ba nhánh hạn dòng `D4`, `D3`, `D2` xuống `GND`; nhánh chân 4–5 bỏ trống |
+| 21 | `RV1, RV2` | Biến trở tinh chỉnh 10 kΩ | `Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical` | 2 | `RV1`: `GND`/`ADC0`/`+5V`, chỉnh tốc độ. `RV2`: `GND`/`VO`/`+5V`, chỉnh tương phản LCD |
 | 22 | `U1` | Vi điều khiển `ATmega8L-8P` | `Package_DIP:DIP-28_W7.62mm` | 1 | 8 MHz, 8 KB Flash, 1 KB SRAM, 512 B EEPROM [1] |
-| 23 | `U2` | IC ổn áp tuyến tính `LM7805` | `Package_TO_SOT_THT:TO-220-3_Horizontal_TabDown` | 1 | Ổn áp +5 V (biên an toàn 1,0 A nếu chưa chốt hãng) [5], [6] |
-| 24 | `U3` | IC mở rộng I/O `PCF8574T` | `Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm` | 1 | Giao tiếp I2C 7-bit địa chỉ `0x20` (`A0=A1=A2=GND`) [3], [4] |
-| 25 | `U4` | IC lái cầu H `DRV8872DDA` | `Package_SO:Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias` | 1 | Cầu H đơn, báo lỗi `~FAULT`, có pad tản nhiệt PowerPAD [2] |
-| 26 | `Y1` | Thạch anh dao động 8 MHz | `Crystal:Crystal_HC49-4H_Vertical` | 1 | Cung cấp xung nhịp ngoài cho `ATmega8L-8P` `[cần xác minh sai số ppm]` |
-| **Tổng** | **44 ký hiệu** | **Tổng linh kiện lắp trên PCB** | **Khớp 44 footprints trong `hardware.kicad_pcb`** | **44** | **Kiểm tra cộng tổng: 2+6+1+1+4+1+1+1+1+1+1+2+4+1+1+3+2+2+1+1+2+1+1+1+1+1 = 44** |
+| 23 | `U2` | IC ổn áp tuyến tính `LM7805` | `Package_TO_SOT_THT:TO-220-3_Horizontal_TabDown` | 1 | Ổn áp +5 V; giữ dòng tải dưới 1,0 A (mục 2.5) [5], [6] |
+| 24 | `U3` | IC mở rộng I/O `PCF8574T` | `Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm` | 1 | I2C địa chỉ 7-bit `0x20` (`A0=A1=A2=GND`) [3], [4] |
+| 25 | `U4` | IC lái cầu H `DRV8872DDA` | `Package_SO:Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias` | 1 | Cầu H đơn, báo lỗi `~FAULT`, có PowerPAD tản nhiệt [2] |
+| 26 | `Y1` | Thạch anh dao động 8 MHz | `Crystal:Crystal_HC49-4H_Vertical` | 1 | Xung nhịp ngoài cho `ATmega8L-8P`; dung sai ppm xem mục 4.4.2 |
+| **Tổng** | **44 ký hiệu** | **Tổng linh kiện lắp trên PCB** | **Khớp 44 dấu chân trong `hardware.kicad_pcb`** | **44** | **Cộng tổng: 2+6+1+1+4+1+1+1+1+1+1+2+4+1+1+3+2+2+1+1+2+1+1+1+1+1 = 44** |
 
-> **Ghi chú đối soát linh kiện không lắp (DNP):** Trong tệp sơ đồ nguyên lý `hardware/hardware.kicad_sch` còn hai tụ `C5` (10 µF, `0603`) và `C7` (10 µF, `0603`) được đánh dấu `(dnp yes)`, `(in_bom no)`, `(on_board no)`. Do đó, cả hai tụ này **không** có footprint trên PCB và **không** được cộng vào tổng 44 linh kiện lắp ráp ở Bảng A.1.
+> **Ghi chú linh kiện không lắp (DNP):** Sơ đồ nguyên lý còn hai tụ `C5` và `C7` (10 µF, `0603`) mang thuộc tính `dnp`, `in_bom no`, `on_board no`. Hai tụ này không có dấu chân trên PCB nên không nằm trong tổng 44 linh kiện của Bảng A.1.
 
 ---
 
 ## Phụ lục B: Ánh xạ thanh ghi ATmega8L-8P và cấu trúc thư mục mã nguồn
 
-Bảng B.1 thống kê toàn bộ các thanh ghi ngoại vi và cổng I/O của vi điều khiển ATmega8L-8P thực tế được truy cập trực tiếp trong firmware (`firmware/src/*.cpp`). Lưu ý rằng `Timer0` do lõi `MiniCore` quản lý để cung cấp hàm `millis()`, và ngắt ngoài `INT1` (`PD3`) hiện chưa được kích hoạt trong thanh ghi `GICR`.
+Bảng B.1 liệt kê các thanh ghi ngoại vi và cổng I/O mà firmware (`firmware/src/*.cpp`) truy cập trực tiếp. `Timer0` do lõi `MiniCore` quản lý để cấp hàm `millis()`. Ngắt ngoài `INT1` (`PD3`) chưa được bật trong thanh ghi `GICR`.
 
 *Bảng B.1: Ánh xạ các thanh ghi ATmega8L-8P sử dụng trực tiếp trong firmware*
 
@@ -1003,7 +1023,7 @@ Bảng B.1 thống kê toàn bộ các thanh ghi ngoại vi và cổng I/O của
 | **Cổng I/O số** | `DDRC`, `PORTC` | `PC0` (`POT_ADC_CH`) | Ngõ vào analog không kéo lên nội | `motor_control.cpp` |
 | **Cổng I/O số** | `DDRD`, `PORTD`, `PIND` | `PD2`–`PD4` (Encoder/`~FAULT`); `PD5`–`PD7` (3 nút nhấn) | Đọc Encoder, phát hiện `~FAULT` mức thấp và quét nút nhấn mức cao | `motor_control.cpp`, `buttons.cpp` |
 
-Cấu trúc thư mục chính của phần cứng (`hardware/`) và phần mềm (`firmware/`) trong kho mã nguồn dự án được tổ chức như sau:
+Cấu trúc thư mục chính của phần cứng `hardware/` và phần mềm `firmware/` trong kho mã nguồn như sau:
 
 ```text
 HuyThuan/
@@ -1022,8 +1042,40 @@ HuyThuan/
     │   └── uart_cli.h                  # Khai báo giao diện dòng lệnh và telemetry UART
     └── src/
         ├── main.cpp                    # setup(), loop() không chặn, máy trạng thái & ramp
-        ├── motor_control.cpp           # Cài đặt Timer1 PWM, INT0, ADC0, lọc EMA
-        ├── buttons.cpp                 # Cài đặt debounce 30 ms, giữ STOP >= 1500 ms
+        ├── motor_control.cpp           # Cài đặt Timer1 PWM, INT0, ADC0, lọc EMA, POT_DEADBAND_PCT
+        ├── buttons.cpp                 # Cài đặt debounce 30 ms, giữ Stop >= 1500 ms
         ├── lcd_i2c.cpp                 # Cài đặt TWI 100 kHz có timeout & cache khung LCD
         └── uart_cli.cpp                # Cài đặt USART 9600 bps 8N1 & bộ phân tích lệnh CLI
 ```
+
+---
+
+## Phụ lục C: Phiếu ghi số liệu đo kiểm thực nghiệm
+
+Phụ lục này gồm hai phiếu ghi cho kế hoạch đo ở mục 4.3. Bảng C.1 ghi đặc tính PWM và tốc độ theo chu kỳ nhiệm vụ đặt; giá trị `OCR` đã tính sẵn theo (3.3). Bảng C.2 ghi dòng tải, nhiệt độ IC và sai số tốc độ $\delta$ tính theo (4.1). Mọi ô đánh dấu `…` đang chờ số liệu đo `[cần số liệu: toàn bộ giá trị đo của Bảng C.1 và Bảng C.2, kèm mô-men hoặc điện trở của tải định mức]`.
+
+*Bảng C.1: Phiếu ghi kết quả đo đặc tính PWM và tốc độ động cơ theo chu kỳ nhiệm vụ đặt*
+
+| Chế độ / Chiều | `duty_pct` đặt (%) | `OCR` tính theo (3.3) | Điện áp trung bình động cơ (V) | Tần số PWM đo (kHz) | $\text{RPM}_{\text{đo}}$ (RPM) | $\text{RPM}_{\text{chuẩn}}$ (RPM) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `STP` | 0 | 0 | … | … | … | … |
+| `FWD` | 20 | 51 | … | … | … | … |
+| `FWD` | 40 | 102 | … | … | … | … |
+| `FWD` | 60 | 153 | … | … | … | … |
+| `FWD` | 80 | 204 | … | … | … | … |
+| `FWD` | 100 | 255 | … | … | … | … |
+| `REV` | 20 | 51 | … | … | … | … |
+| `REV` | 40 | 102 | … | … | … | … |
+| `REV` | 60 | 153 | … | … | … | … |
+| `REV` | 80 | 204 | … | … | … | … |
+| `REV` | 100 | 255 | … | … | … | … |
+
+*Bảng C.2: Phiếu ghi kết quả kiểm thử dòng tải, nhiệt độ IC và sai số đo tốc độ*
+
+| Điều kiện tải | Mức PWM đặt (%) | Dòng nguồn tổng $I_{\text{load}}$ (A) | Nhiệt độ `LM7805` ($^\circ\text{C}$) | Nhiệt độ `DRV8872DDA` ($^\circ\text{C}$) | Sai số $\delta$ (%) | Ghi chú / Hiện tượng bất thường |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| Không tải | 50 | … | … | … | … | … |
+| Không tải | 100 | … | … | … | … | … |
+| Tải định mức | 50 | … | … | … | … | … |
+| Tải định mức | 100 | … | … | … | … | … |
+| Quá tải ngắn hạn / kẹt trục | … | … | … | … | … | Kiểm tra kích hoạt `OCP` và `~FAULT` [2] |

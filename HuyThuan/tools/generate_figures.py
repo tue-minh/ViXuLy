@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Sinh 4 hình kỹ thuật (PNG, 300 DPI) cho báo cáo vào report/figures/.
+"""Sinh 6 hình kỹ thuật (PNG, 300 DPI) cho báo cáo vào report/figures/.
 
 Chạy:  python tools/generate_figures.py
+Hình 2.1, 2.2: fig_00_mcu_hbridge_block.png, fig_00_pwm_encoder_waveforms.png.
+Hình 3.1, 3.5, 3.6, 4.1: fig_01..fig_04.
 Hình được thiết kế để đặt ở bề rộng 15,5 cm trong trang A4 (chữ >= 6,5 pt).
 """
 from pathlib import Path
@@ -10,6 +12,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 from matplotlib.patches import Circle, FancyBboxPatch, Polygon, Rectangle
 
 OUT_DIR = Path(__file__).resolve().parent.parent / "report" / "figures"
@@ -19,7 +22,8 @@ TEAL, AMBER, RED, GRAY = "#2A7B7B", "#BF8F00", "#C00000", "#F2F4F8"
 INK = "#1A1A1A"
 
 plt.rcParams.update({
-    "font.family": "DejaVu Sans",  # có đủ dấu tiếng Việt
+    "font.family": ["DejaVu Sans", "Arial", "Segoe UI"],  # có đủ dấu tiếng Việt
+    "mathtext.fontset": "dejavusans",
     "font.size": 9,
     "axes.unicode_minus": False,
     "savefig.dpi": 300,
@@ -88,6 +92,153 @@ def tag(ax, x, y, text, size=8, color=INK, ha="center", va="bottom", bold=False)
             fontweight="bold" if bold else "normal", linespacing=1.2)
 
 
+# ------------------------------------- fig 2.1: ngoại vi ATmega8L-8P và cầu H
+def fig_mcu_hbridge_block():
+    fig, ax = canvas(8.6, 6.4)
+    mx, mw = 24, 33                                  # khung vi điều khiển
+    cx = mx + mw / 2
+    block(ax, mx, 2, mw, 60, "ATmega8L-8P (PDIP-28)", [], NAVY, size=8.2)
+    node(ax, cx, 51.5, mw - 3, 8.6,
+         "CPU AVR 8-bit RISC, 8 MHz\nFlash 8 KB · SRAM 1 KB · EEPROM 512 B",
+         fc="white", ec=NAVY, size=7.4)
+
+    periph = ["Timer1 (Fast PWM 8-bit)\nOC1A/PB1 · OC1B/PB2",
+              "Chân vào số PD4\n(nFAULT, không pull-up nội)",
+              "Ngắt ngoài INT0/PD2 (kênh A)\nPD3 (kênh B, đọc mức logic)",
+              "ADC 10-bit\nkênh ADC0/PC0",
+              "TWI (I2C) 100 kHz\nPC4/SDA · PC5/SCL",
+              "USART 9600 bps, 8N1\nPD0/RXD · PD1/TXD"]
+    ys = [39.7 - 7.0 * i for i in range(6)]            # đáy mỗi khối, cao 5,8
+    for y, text in zip(ys, periph):
+        node(ax, cx, y + 2.9, mw - 3, 5.8, text, fc=SOFT, ec=NAVY, size=7.4)
+    x_in, x_out = mx + 1.5, mx + mw - 1.5
+
+    # thiết bị ngoài bên trái
+    ext = [(2, "Encoder (J1)\nR8, R7 4,7 kΩ kéo lên", False),
+           (3, "Chiết áp RV1 10 kΩ\nlọc RC C6 100 nF", False),
+           (4, "PCF8574T → LCD 16×2\nR3, R5 4,7 kΩ kéo lên", True),
+           (5, "Đầu nối J3\n(USB-UART ngoài)", True)]
+    for i, text, both in ext:
+        yc = ys[i] + 2.9
+        node(ax, 10, yc, 18, 5.8, text, fc="white", ec=TEAL, size=7.4)
+        arrow(ax, [(19, yc), (x_in, yc)], TEAL, both=both)
+
+    # DRV8872DDA bên phải
+    dx, dw = 66, 19.5
+    block(ax, dx, 27, dw, 35, "DRV8872DDA", [], RED, size=8.2)
+    for y, text in [(55.3, "VM (5) nối VCC"), (52.6, "GND: chân 1, 7, 9"),
+                    (50.1, "(chân 9 = PowerPAD)")]:
+        tag(ax, dx + 1.3, y, text, ha="left", va="center", size=7.3)
+    for y, text in [(43.6, "IN1 (chân 3)"), (41.6, "IN2 (chân 2)"), (35.6, "nFAULT (chân 4)")]:
+        tag(ax, dx + 1.3, y, text, ha="left", va="center", size=7.6, bold=True)
+    arrow(ax, [(x_out, 43.6), (dx, 43.6)], RED)
+    arrow(ax, [(x_out, 41.6), (dx, 41.6)], RED)
+    arrow(ax, [(dx, 35.6), (x_out, 35.6)], RED)
+    mid = (x_out + dx) / 2
+    tag(ax, mid, 44.0, "OC1A/PB1", size=7.2)
+    tag(ax, mid, 41.1, "OC1B/PB2", size=7.2, va="top")
+    tag(ax, mid, 36.0, "PD4", size=7.2)
+    tag(ax, mid, 34.9, "R6 10 kΩ\nkéo lên +5 V", size=7, va="top", color=AMBER)
+
+    # ngõ ra công suất tới động cơ
+    node(ax, dx + dw / 2, 14, dw, 11, "Động cơ DC\nchổi than\nJ1: M1, M2", fc="white", ec=RED,
+         size=7.6)
+    arrow(ax, [(dx + 5.5, 27), (dx + 5.5, 19.5)], RED)
+    arrow(ax, [(dx + 14, 27), (dx + 14, 19.5)], RED)
+    tag(ax, dx + 6.3, 23.2, "OUT1 (6)\n→ M1", ha="left", va="center", size=7)
+    tag(ax, dx + 14.8, 23.2, "OUT2 (8)\n→ M2", ha="left", va="center", size=7)
+    tag(ax, dx, 5.8, "IN1, IN2 có điện trở kéo xuống\nnội: cầu H thả trôi khi MCU reset",
+        ha="left", va="center", size=7)
+    save(fig, "fig_00_mcu_hbridge_block.png")
+
+
+# ------------------------------------ fig 2.2: dạng sóng PWM và xung encoder
+def square(t, period, phase, duty):
+    """1 khi ((t - phase) mod period) < duty·period."""
+    return (((t - phase) % period) < duty * period).astype(float)
+
+
+def fig_pwm_encoder_waveforms():
+    fig = plt.figure(figsize=(8.4, 8.2))
+    left, width = 0.115, 0.63
+    um = r"$U_{\mathregular{nguồn}}$"
+
+    def panel(bottom, height, title):
+        ax = fig.add_axes([left, bottom, width, height])
+        ax.set_title(title, loc="left", fontsize=9.5, fontweight="bold", color=NAVY, pad=7)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+        ax.spines["left"].set_color("#7F8FA6")
+        ax.spines["bottom"].set_color("#7F8FA6")
+        ax.tick_params(labelsize=8.5)
+        return ax
+
+    # (a), (b): PWM, T_PWM = 32 µs
+    t_pwm = 32.0
+    t = np.linspace(0, 105, 4001)
+    for bottom, duty, label in [(0.80, 0.30, "(a) PWM 31,25 kHz tại D = 30 %"),
+                                (0.585, 0.75, "(b) PWM 31,25 kHz tại D = 75 %")]:
+        ax = panel(bottom, 0.14, label)
+        ax.plot(t, square(t, t_pwm, 0, duty), color=STEEL, lw=1.8, drawstyle="steps-post")
+        ax.axhline(duty, color=RED, lw=1.2, ls=(0, (5, 3)))
+        ax.text(1.02, duty, f"$U_{{\\mathregular{{tb}}}}$ = {duty:.2f}".replace(".", ",") + f"·{um}",
+                transform=ax.get_yaxis_transform(), ha="left", va="center", fontsize=8.5,
+                color=RED, fontweight="bold")
+        ax.set_xlim(-6, 105)
+        ax.set_ylim(-0.12, 1.85)
+        ax.set_yticks([0, 1])
+        ax.set_yticklabels(["0", um])
+        ax.annotate("", xy=(t_pwm, 1.5), xytext=(2 * t_pwm, 1.5),
+                    arrowprops=dict(arrowstyle="<|-|>", color=INK, lw=1.1, shrinkA=0, shrinkB=0))
+        ax.text(1.5 * t_pwm, 1.58, "$T_{\\mathregular{PWM}}$ = 32 µs", ha="center", va="bottom",
+                fontsize=8.5)
+        on = duty * t_pwm
+        on_txt = f"{on:.1f}".replace(".", ",")
+        ax.annotate("", xy=(0, 1.2), xytext=(on, 1.2),
+                    arrowprops=dict(arrowstyle="<|-|>", color=INK, lw=1.1, shrinkA=0, shrinkB=0))
+        ax.text(on / 2, 1.28, f"$t_{{\\mathregular{{on}}}}$ = {on_txt} µs", ha="center",
+                va="bottom", fontsize=8.5)
+        for k in range(4):
+            ax.axvline(k * t_pwm, color="#C9D3E3", lw=0.8, zorder=0)
+        if duty < 0.5:
+            ax.tick_params(labelbottom=False)
+        else:
+            ax.set_xlabel("t (µs)", fontsize=9)
+        ax.set_xticks([0, 32, 64, 96])
+
+    # (c), (d): encoder A/B, trục thời gian chuẩn hóa theo chu kỳ xung kênh A
+    te = np.linspace(-0.45, 4.2, 4001)
+    for bottom, shift, label, level, verdict in [
+            (0.30, 0.25, "(c) Quay thuận: kênh A sớm pha 90° so với kênh B", 0,
+             "tại cạnh lên A: B = 0\n→ enc_ticks++"),   # ENCODER_INVERT_DIR = 0
+            (0.075, -0.25, "(d) Quay ngược: kênh B sớm pha 90° so với kênh A", 1,
+             "tại cạnh lên A: B = 1\n→ enc_ticks--")]:
+        ax = panel(bottom, 0.165, label)
+        ax.plot(te, 1.6 + square(te, 1, 0, 0.5), color=STEEL, lw=1.8, drawstyle="steps-post")
+        ax.plot(te, square(te, 1, shift, 0.5), color=TEAL, lw=1.8, drawstyle="steps-post")
+        for k in range(0, 5):
+            if te[0] <= k <= te[-1]:
+                ax.axvline(k, color=AMBER, lw=1.0, ls=(0, (3, 3)), zorder=0)
+                ax.plot([k], [1.6], marker="^", color=AMBER, ms=6, clip_on=False, zorder=4)
+                ax.plot([k], [level], marker="o", mfc="white", mec=AMBER, mew=1.5, ms=6, zorder=4)
+        ax.text(1.02, 0.5, verdict, transform=ax.get_yaxis_transform(), ha="left",
+                va="center", fontsize=8.5, color=INK)
+        if level == 0:
+            ax.text(1.02, 0.98, "▲ cạnh lên kênh A\n○ mức kênh B được\n    lấy mẫu trong\n    ISR(INT0_vect)",
+                    transform=ax.transAxes, ha="left", va="top", fontsize=7.8, color=AMBER)
+        ax.set_xlim(-0.45, 4.2)
+        ax.set_ylim(-0.25, 2.85)
+        ax.set_yticks([0.5, 2.1])
+        ax.set_yticklabels(["B", "A"], fontsize=9, fontweight="bold")
+        if level == 0:
+            ax.tick_params(labelbottom=False)
+        else:
+            ax.set_xlabel("t (đơn vị: chu kỳ xung kênh A)", fontsize=9)
+        ax.set_xticks([0, 1, 2, 3, 4])
+
+    save(fig, "fig_00_pwm_encoder_waveforms.png")
+
+
 # ------------------------------------------------------ fig 1: system block
 def fig_system_block():
     fig, ax = canvas(8.8, 9.3)
@@ -116,7 +267,7 @@ def fig_system_block():
     block(ax, mid, 4, mw, 64, "VI ĐIỀU KHIỂN", [
         "U1: ATmega8L-8P", "DIP-28, 8 MHz", "",
         "Y1: thạch anh", "8 MHz", "",
-        "NRST_SW1:", "nút reset", "",
+        "NRST_SW:", "nút reset", "",
         "J5: cổng nạp ISP",
     ], NAVY, size=8)
 
@@ -141,8 +292,8 @@ def fig_system_block():
 
     # Đầu vào & chỉ thị (phải trên)
     block(ax, right, 52, rw, 18, "ĐẦU VÀO & CHỈ THỊ", [
-        "3 nút nhấn: PD5, PD6, PD7", "tích cực cao, RN1 1 kΩ", "kéo xuống",
-        "LED D2–D4; RV1 10 kΩ"], STEEL, size=8)
+        "Run_Forward, Stop, Run_Backward", "(PD7, PD6, PD5), RN1 1 kΩ kéo xuống",
+        "LED D1 (nguồn), D2–D4 (nút)", "RV1 10 kΩ → PC0/ADC0"], STEEL, size=7.6)
 
     # LCD I2C (phải giữa)
     block(ax, right, 20, rw, 28, "HIỂN THỊ LCD I2C", [], STEEL, size=8)
@@ -275,16 +426,17 @@ def fig_mode_state_machine():
         "pot_dir = DIR_STOP",
         "Tốc độ theo chiết áp RV1",
         "(EMA, ramp ±2 % / 50 ms)",
-        "Chiều chọn bằng nút FWD/BACK"], NAVY)
+        "Chiều chọn bằng nút",
+        "Run_Forward / Run_Backward"], NAVY)
     state(53, 50, 31, 20, "MODE_BTN", [
         "Ramp ±2 % / 50 ms",
-        "Lệnh UART V <n>",
-        "hoặc giữ nút FWD/BACK",
+        "Lệnh UART V <n> hoặc giữ",
+        "Run_Forward / Run_Backward",
         "(−100…+100 %)"], STEEL)
     state(27, 6, 32, 17, "FAULT_LATCHED", [
         "Ngắt động cơ: out = 0",
         "LCD hiển thị D:FLT",
-        "Bỏ qua nút FWD/BACK"], RED)
+        "Bỏ qua Run_Forward/Backward"], RED)
 
     # điểm khởi động
     ax.add_patch(Circle((5, 74), 1.3, fc=INK, ec=INK, zorder=3))
@@ -293,9 +445,9 @@ def fig_mode_state_machine():
 
     # POT <-> BTN
     arrow(ax, [(33, 63), (53, 63)])
-    tag(ax, 43, 63.8, "Giữ STOP ≥ 1500 ms\nhoặc UART M\nhoặc UART V <n>", size=7.8)
+    tag(ax, 43, 63.8, "Giữ Stop ≥ 1500 ms\nhoặc UART M\nhoặc UART V <n>", size=7.8)
     arrow(ax, [(53, 54), (33, 54)])
-    tag(ax, 43, 54.8, "Giữ STOP ≥ 1500 ms\nhoặc UART M", size=7.8)
+    tag(ax, 43, 54.8, "Giữ Stop ≥ 1500 ms\nhoặc UART M", size=7.8)
 
     # vào FAULT
     arrow(ax, [(22, 50), (22, 17), (27, 17)], RED)
@@ -306,9 +458,9 @@ def fig_mode_state_machine():
     # ra khỏi FAULT, về chế độ trước đó
     arrow(ax, [(27, 10), (9, 10), (9, 50)], TEAL)
     arrow(ax, [(59, 10), (77, 10), (77, 50)], TEAL)
-    tag(ax, 18, 8.8, "~FAULT = HIGH và\nnhấn ngắn STOP\nhoặc UART C", size=7.8, color=TEAL,
+    tag(ax, 18, 8.8, "~FAULT = HIGH và\nnhấn ngắn Stop\nhoặc UART C", size=7.8, color=TEAL,
         va="top", bold=True)
-    tag(ax, 68, 8.8, "~FAULT = HIGH và\nnhấn ngắn STOP\nhoặc UART C", size=7.8, color=TEAL,
+    tag(ax, 68, 8.8, "~FAULT = HIGH và\nnhấn ngắn Stop\nhoặc UART C", size=7.8, color=TEAL,
         va="top", bold=True)
     tag(ax, 10.5, 34, "về chế độ\ntrước đó", ha="left", va="center", size=7.8, color=TEAL)
     tag(ax, 75.5, 34, "về chế độ\ntrước đó", ha="right", va="center", size=7.8, color=TEAL)
@@ -362,6 +514,8 @@ def fig_memory_usage():
 
 
 if __name__ == "__main__":
+    fig_mcu_hbridge_block()
+    fig_pwm_encoder_waveforms()
     fig_system_block()
     fig_firmware_flow()
     fig_mode_state_machine()
